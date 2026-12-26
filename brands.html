@@ -92,6 +92,35 @@
             return model.category === 'Construction';
         }
 
+        const CATEGORY_FILTERS = {
+            aerial: {
+                heading: 'Browse Aerial Brands',
+                subtitle: 'Explore specifications from aerial equipment manufacturers.',
+                matches: isAerial
+            },
+            construction: {
+                heading: 'Browse Construction Brands',
+                subtitle: 'Explore specifications from construction equipment manufacturers.',
+                matches: isConstruction
+            },
+            'material-handling': {
+                heading: 'Browse Material Handling Brands',
+                subtitle: 'Explore specifications from material handling equipment manufacturers.',
+                matches: isMaterialHandling
+            }
+        };
+
+        function getCategoryFilter() {
+            const category = new URLSearchParams(window.location.search).get('category');
+            return CATEGORY_FILTERS[category] || null;
+        }
+
+        function getVisibleModels() {
+            const filter = getCategoryFilter();
+            if (!filter) return equipmentDatabase;
+            return equipmentDatabase.filter(filter.matches);
+        }
+
         async function loadAllModels() {
             const pageSize = 1000;
             let from = 0;
@@ -118,19 +147,25 @@
             currentBrand = null;
             currentOpenModelId = null;
             const container = document.getElementById('page-content');
-            const brands = [...new Set(equipmentDatabase.map(m => m.brand).filter(Boolean))];
+            const filter = getCategoryFilter();
+            const visibleModels = getVisibleModels();
+            const brands = [...new Set(visibleModels.map(m => m.brand).filter(Boolean))];
+            const heading = filter ? filter.heading : 'Browse Equipment Brands';
+            const subtitle = filter ? filter.subtitle : 'Explore specifications from leading heavy equipment manufacturers.';
+
+            document.title = filter ? `${heading} | SwipeIron` : 'Browse Brands | SwipeIron';
 
             let html = `
                 <div class="mb-10">
-                    <h1 class="text-4xl font-semibold tracking-tight">Browse Equipment Brands</h1>
-                    <p class="text-slate-400 mt-2">Explore specifications from leading heavy equipment manufacturers.</p>
-                    <p class="text-sm text-slate-500 mt-2">${brands.length} brands · ${equipmentDatabase.length} models</p>
+                    <h1 class="text-4xl font-semibold tracking-tight">${heading}</h1>
+                    <p class="text-slate-400 mt-2">${subtitle}</p>
+                    <p class="text-sm text-slate-500 mt-2">${brands.length} brands · ${visibleModels.length} models</p>
                 </div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             `;
 
             brands.forEach(brand => {
-                const count = equipmentDatabase.filter(m => m.brand === brand).length;
+                const count = visibleModels.filter(m => m.brand === brand).length;
                 html += `
                     <button type="button" data-brand="${escapeHtml(brand)}"
                             class="brand-card text-left bg-slate-900 hover:bg-slate-800 p-8 rounded-3xl cursor-pointer border border-slate-800">
@@ -157,7 +192,7 @@
             currentBrand = brand;
             currentOpenModelId = null;
             const container = document.getElementById('page-content');
-            const models = equipmentDatabase.filter(m => m.brand === brand);
+            const models = getVisibleModels().filter(m => m.brand === brand);
 
             let html = `
                 <button type="button" id="back-to-brands" class="mb-6 flex items-center gap-2 text-slate-400 hover:text-white">
