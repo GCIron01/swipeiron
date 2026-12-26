@@ -199,12 +199,15 @@
                     </span>`;
                 } else {
                     powerBadge = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-900 text-amber-400 flex items-center gap-1">
-                        <i class="fa-solid fa-gas-pump"></i> Diesel
+                        <i class="fa-solid fa-gas-pump"></i> Engine
                     </span>`;
                 }
 
                 const isMiniExcavator = subcategory.includes('Mini Excavator');
                 const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
+                const isRoller = isRollerSubcategory(subcategory);
+                const isDozer = isDozerSubcategory(subcategory);
+                const isBackhoe = isBackhoeSubcategory(subcategory);
 
                 let weight = specs.operating_weight_lbs || 0;
                 let hp = specs.gross_hp || specs.net_hp || 0;
@@ -223,7 +226,30 @@
 
                 let statsHTML = '';
 
-                if (isMiniExcavator) {
+                if (isRoller) {
+                    statsHTML = `
+                        <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatRollerWeight(model)}</div></div>
+                            <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                            <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                        </div>
+                    `;
+                } else if (isDozer) {
+                    statsHTML = `
+                        <div class="grid grid-cols-2 gap-4 text-center mt-6">
+                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                        </div>
+                    `;
+                } else if (isBackhoe) {
+                    statsHTML = `
+                        <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                            <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                        </div>
+                    `;
+                } else if (isMiniExcavator) {
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
                             <div><div class="text-xs text-slate-500">Operating Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
@@ -307,19 +333,47 @@
                 </span>`;
             } else {
                 powerBadge = `<span class="px-4 py-1.5 rounded-full text-sm font-semibold bg-amber-900 text-amber-400 flex items-center gap-2">
-                    <i class="fa-solid fa-gas-pump"></i> Diesel
+                    <i class="fa-solid fa-gas-pump"></i> Engine
                 </span>`;
             }
 
             const isMiniExcavator = subcategory.includes('Mini Excavator');
             const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
+            const isRoller = isRollerSubcategory(subcategory);
+            const isDozer = isDozerSubcategory(subcategory);
+            const isBackhoe = isBackhoeSubcategory(subcategory);
 
             const hpValue = specs.net_hp || specs.gross_hp || null;
             const hpLabel = specs.net_hp ? 'Net Power' : (specs.gross_hp ? 'Gross Power' : 'Horsepower');
 
             let quickStatsHTML = '';
 
-            if (isMiniExcavator) {
+            if (isRoller) {
+                const rollerWeight = formatRollerWeight(model);
+                const weightUnit = rollerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                quickStatsHTML = `
+                    ${createRollerQuickStat('Weight', rollerWeight, weightUnit)}
+                    ${createRollerQuickStat('Drum Size', '—', '')}
+                    ${createRollerQuickStat('Type', '—', '')}
+                `;
+            } else if (isDozer) {
+                const dozerWeight = formatStoredWeight(model.keyattribute_weight);
+                const dozerHp = formatStoredNumber(model.keyattribute_hp);
+                const weightUnit = dozerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                quickStatsHTML = `
+                    ${createRollerQuickStat('Weight', dozerWeight, weightUnit)}
+                    ${createRollerQuickStat('HP', dozerHp, dozerHp === '—' ? '' : 'hp')}
+                `;
+            } else if (isBackhoe) {
+                const backhoeWeight = formatStoredWeight(model.keyattribute_weight);
+                const backhoeHp = formatStoredNumber(model.keyattribute_hp);
+                const weightUnit = backhoeWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                quickStatsHTML = `
+                    ${createRollerQuickStat('Weight', backhoeWeight, weightUnit)}
+                    ${createRollerQuickStat('Dig Depth', '—', '')}
+                    ${createRollerQuickStat('HP', backhoeHp, backhoeHp === '—' ? '' : 'hp')}
+                `;
+            } else if (isMiniExcavator) {
                 quickStatsHTML = `
                     ${createQuickStat('Operating Weight', specs.operating_weight_lbs, 'lbs')}
                     ${createQuickStat('Max Dig Depth', specs.max_dig_depth_ft, 'ft')}
@@ -433,12 +487,59 @@
             document.body.appendChild(modal);
         }
 
+        function isRollerSubcategory(subcategory) {
+            return [
+                'Rollers',
+                'Asphalt Tandem Rollers',
+                'Pneumatic Tire Rollers',
+                'Trench Rollers',
+                'Landfill Compactors'
+            ].includes(subcategory);
+        }
+
+        function isDozerSubcategory(subcategory) {
+            return subcategory.includes('Bulldozer') || subcategory.includes('Wheel Dozer');
+        }
+
+        function isBackhoeSubcategory(subcategory) {
+            return subcategory.includes('Backhoe');
+        }
+
+        function formatStoredNumber(raw) {
+            if (raw === null || raw === undefined || raw === '') return '—';
+            const value = Number(raw);
+            if (Number.isNaN(value)) return '—';
+            return value;
+        }
+
+        function formatStoredWeight(raw) {
+            const value = formatStoredNumber(raw);
+            if (value === '—') return '—';
+            if (currentUnit === 'metric') return Math.round(value * 0.4536);
+            return value;
+        }
+
+        function formatRollerWeight(model) {
+            return formatStoredWeight(model.keyattribute_weight);
+        }
+
         function createQuickStat(label, value, unit) {
             if (!value) return '';
             return `
                 <div class="bg-slate-800 rounded-2xl p-4">
                     <div class="text-xs text-slate-400">${label}</div>
                     <div class="text-3xl font-bold text-[#f97316] mt-1">${Number(value).toLocaleString()}</div>
+                    <div class="text-xs text-slate-500">${unit}</div>
+                </div>
+            `;
+        }
+
+        function createRollerQuickStat(label, value, unit) {
+            const display = value === '—' ? '—' : Number(value).toLocaleString();
+            return `
+                <div class="bg-slate-800 rounded-2xl p-4">
+                    <div class="text-xs text-slate-400">${label}</div>
+                    <div class="text-3xl font-bold text-[#f97316] mt-1">${display}</div>
                     <div class="text-xs text-slate-500">${unit}</div>
                 </div>
             `;
