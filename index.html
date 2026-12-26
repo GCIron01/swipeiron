@@ -87,7 +87,7 @@
             while (true) {
                 const { data, error } = await supabaseClient
                     .from('equipment_models')
-                    .select('brand,category,subcategory')
+                    .select('category,subcategory')
                     .order('id', { ascending: true })
                     .range(from, from + pageSize - 1);
 
@@ -104,18 +104,14 @@
             return model.category === 'Aerial' || (model.subcategory && model.subcategory.includes('Scissor'));
         }
 
-        function countDistinctBrands(models) {
-            return new Set(models.map(m => m.brand).filter(Boolean)).size;
-        }
-
         async function loadBrandCounts() {
             try {
                 const rows = await loadBrandCountRows();
                 brandCounts = {
-                    all: countDistinctBrands(rows),
-                    aerial: countDistinctBrands(rows.filter(isAerialBrandModel)),
-                    construction: countDistinctBrands(rows.filter(m => m.category === 'Construction')),
-                    materialHandling: countDistinctBrands(rows.filter(m => m.category === 'Material Handling'))
+                    all: rows.length,
+                    aerial: rows.filter(isAerialBrandModel).length,
+                    construction: rows.filter(m => m.category === 'Construction').length,
+                    materialHandling: rows.filter(m => m.category === 'Material Handling').length
                 };
             } catch (err) {
                 brandCounts = {
@@ -129,7 +125,7 @@
 
         function formatBrandCount(count) {
             if (count === null || count === undefined) return '';
-            return `${count} brand${count === 1 ? '' : 's'}`;
+            return `${Number(count).toLocaleString()} model${count === 1 ? '' : 's'}`;
         }
 
         function switchUnit(unit) {
