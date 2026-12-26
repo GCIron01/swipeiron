@@ -206,6 +206,7 @@
                 const isMiniExcavator = subcategory.includes('Mini Excavator');
                 const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
                 const isRoller = isRollerSubcategory(subcategory);
+                const isDozer = isDozerSubcategory(subcategory);
 
                 let weight = specs.operating_weight_lbs || 0;
                 let hp = specs.gross_hp || specs.net_hp || 0;
@@ -230,6 +231,13 @@
                             <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatRollerWeight(model)}</div></div>
                             <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                             <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                        </div>
+                    `;
+                } else if (isDozer) {
+                    statsHTML = `
+                        <div class="grid grid-cols-2 gap-4 text-center mt-6">
+                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
                         </div>
                     `;
                 } else if (isMiniExcavator) {
@@ -323,6 +331,7 @@
             const isMiniExcavator = subcategory.includes('Mini Excavator');
             const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
             const isRoller = isRollerSubcategory(subcategory);
+            const isDozer = isDozerSubcategory(subcategory);
 
             const hpValue = specs.net_hp || specs.gross_hp || null;
             const hpLabel = specs.net_hp ? 'Net Power' : (specs.gross_hp ? 'Gross Power' : 'Horsepower');
@@ -336,6 +345,14 @@
                     ${createRollerQuickStat('Weight', rollerWeight, weightUnit)}
                     ${createRollerQuickStat('Drum Size', '—', '')}
                     ${createRollerQuickStat('Type', '—', '')}
+                `;
+            } else if (isDozer) {
+                const dozerWeight = formatStoredWeight(model.keyattribute_weight);
+                const dozerHp = formatStoredNumber(model.keyattribute_hp);
+                const weightUnit = dozerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                quickStatsHTML = `
+                    ${createRollerQuickStat('Weight', dozerWeight, weightUnit)}
+                    ${createRollerQuickStat('HP', dozerHp, dozerHp === '—' ? '' : 'hp')}
                 `;
             } else if (isMiniExcavator) {
                 quickStatsHTML = `
@@ -461,13 +478,26 @@
             ].includes(subcategory);
         }
 
-        function formatRollerWeight(model) {
-            const raw = model.keyattribute_weight;
+        function isDozerSubcategory(subcategory) {
+            return subcategory.includes('Bulldozer') || subcategory.includes('Wheel Dozer');
+        }
+
+        function formatStoredNumber(raw) {
             if (raw === null || raw === undefined || raw === '') return '—';
-            const weight = Number(raw);
-            if (Number.isNaN(weight)) return '—';
-            if (currentUnit === 'metric') return Math.round(weight * 0.4536);
-            return weight;
+            const value = Number(raw);
+            if (Number.isNaN(value)) return '—';
+            return value;
+        }
+
+        function formatStoredWeight(raw) {
+            const value = formatStoredNumber(raw);
+            if (value === '—') return '—';
+            if (currentUnit === 'metric') return Math.round(value * 0.4536);
+            return value;
+        }
+
+        function formatRollerWeight(model) {
+            return formatStoredWeight(model.keyattribute_weight);
         }
 
         function createQuickStat(label, value, unit) {
