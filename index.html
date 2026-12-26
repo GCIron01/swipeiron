@@ -20,16 +20,16 @@
 <body class="bg-slate-950 text-slate-200">
     <!-- NAV -->
 <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-3">
         
         <!-- Logo + Site Name -->
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 bg-[#f97316] rounded flex items-center justify-center text-white font-bold text-2xl">S</div>
-            <div class="text-3xl font-semibold tracking-tight">SwipeIron</div>
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 bg-[#f97316] rounded flex items-center justify-center text-white font-bold text-2xl shrink-0">S</div>
+            <div class="text-2xl md:text-3xl font-semibold tracking-tight truncate">SwipeIron</div>
         </div>
 
         <!-- NAV LINKS -->
-        <div class="flex items-center gap-6 text-sm md:text-base font-medium flex-wrap md:flex-nowrap">
+        <div class="hidden md:flex items-center gap-6 text-sm md:text-base font-medium">
             <a href="#" onclick="showPage('home')" class="hover:text-[#f97316]">Home</a>
             <a href="brands.html" class="hover:text-[#f97316]">Brands</a>
             <a href="construction.html" class="hover:text-[#f97316]">Construction</a>
@@ -39,18 +39,36 @@
             <a href="compare.html" class="hover:text-[#f97316]">Compare</a>
         </div>
 
-        <!-- US / Metric Toggle -->
-        <div class="flex items-center bg-slate-800 rounded-2xl p-1 border border-slate-700">
-            <div onclick="switchUnit('us')" id="btn-us" 
-                 class="px-4 py-1.5 rounded-xl text-sm font-semibold cursor-pointer flex items-center gap-x-2 bg-slate-700 text-white">
-                <i class="fa-solid fa-flag-usa"></i><span>US</span>
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- US / Metric Toggle -->
+            <div class="flex items-center bg-slate-800 rounded-2xl p-1 border border-slate-700">
+                <div onclick="switchUnit('us')" id="btn-us" 
+                     class="px-3 md:px-4 py-1.5 rounded-xl text-sm font-semibold cursor-pointer flex items-center gap-x-2 bg-slate-700 text-white">
+                    <i class="fa-solid fa-flag-usa"></i><span>US</span>
+                </div>
+                <div onclick="switchUnit('metric')" id="btn-metric" 
+                     class="px-3 md:px-4 py-1.5 rounded-xl text-sm font-semibold cursor-pointer flex items-center gap-x-2 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-globe"></i><span class="hidden sm:inline">Metric</span>
+                </div>
             </div>
-            <div onclick="switchUnit('metric')" id="btn-metric" 
-                 class="px-4 py-1.5 rounded-xl text-sm font-semibold cursor-pointer flex items-center gap-x-2 text-slate-400 hover:text-white">
-                <i class="fa-solid fa-globe"></i><span>Metric</span>
-            </div>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                    class="md:hidden w-10 h-10 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 hover:text-white"
+                    aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
         </div>
 
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden border-t border-slate-800 bg-slate-900">
+        <div class="px-4 py-3 flex flex-col gap-1 text-sm font-medium">
+            <a href="#" onclick="showPage('home'); closeMobileMenu(); return false;" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Home</a>
+            <a href="brands.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Brands</a>
+            <a href="construction.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Construction</a>
+            <a href="aerial.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Aerial</a>
+            <a href="materialhandling.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Material Handling</a>
+            <a href="#" onclick="showPage('models'); closeMobileMenu(); return false;" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">All Models</a>
+            <a href="compare.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Compare</a>
+        </div>
     </div>
 </nav>
 
@@ -66,11 +84,86 @@
         let compareList = [];
         let currentPage = 'home';
         let currentBrand = null;
+        let brandCounts = {
+            all: null,
+            aerial: null,
+            construction: null,
+            materialHandling: null
+        };
 
         async function loadDataFromSupabase() {
             const { data, error } = await supabaseClient.from('equipment_models').select('*').order('brand', { ascending: true });
             if (error) { alert('Error loading data'); return; }
             equipmentDatabase = data;
+        }
+
+        async function loadBrandCountRows() {
+            const pageSize = 1000;
+            let from = 0;
+            const all = [];
+
+            while (true) {
+                const { data, error } = await supabaseClient
+                    .from('equipment_models')
+                    .select('category,subcategory')
+                    .order('id', { ascending: true })
+                    .range(from, from + pageSize - 1);
+
+                if (error) throw error;
+                all.push(...(data || []));
+                if (!data || data.length < pageSize) break;
+                from += pageSize;
+            }
+
+            return all;
+        }
+
+        function isAerialBrandModel(model) {
+            return model.category === 'Aerial' || (model.subcategory && model.subcategory.includes('Scissor'));
+        }
+
+        async function loadBrandCounts() {
+            try {
+                const rows = await loadBrandCountRows();
+                brandCounts = {
+                    all: rows.length,
+                    aerial: rows.filter(isAerialBrandModel).length,
+                    construction: rows.filter(m => m.category === 'Construction').length,
+                    materialHandling: rows.filter(m => m.category === 'Material Handling').length
+                };
+            } catch (err) {
+                brandCounts = {
+                    all: null,
+                    aerial: null,
+                    construction: null,
+                    materialHandling: null
+                };
+            }
+        }
+
+        function formatBrandCount(count) {
+            if (count === null || count === undefined) return '';
+            return `${Number(count).toLocaleString()} model${count === 1 ? '' : 's'}`;
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            button.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            if (!menu || !button) return;
+            menu.classList.add('hidden');
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-label', 'Open menu');
+            button.innerHTML = '<i class="fa-solid fa-bars"></i>';
         }
 
         function switchUnit(unit) {
@@ -479,14 +572,22 @@
                 <a href="brands.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">All Brands</div>
                     <div class="text-xs text-slate-400 mt-1">Aerial + Construction</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.all)}</div>
                 </a>
                 <a href="#" onclick="showPage('aerial'); return false;" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">Aerial Brands</div>
                     <div class="text-xs text-slate-400 mt-1">JLG, Genie, Skyjack...</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.aerial)}</div>
                 </a>
                 <a href="construction.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">Construction Brands</div>
                     <div class="text-xs text-slate-400 mt-1">Cat, Komatsu, Volvo...</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.construction)}</div>
+                </a>
+                <a href="materialhandling.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
+                    <div class="font-semibold text-lg">Material Handling Brands</div>
+                    <div class="text-xs text-slate-400 mt-1">Hyster, Yale, Toyota...</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.materialHandling)}</div>
                 </a>
             </div>
         </div>
@@ -1040,6 +1141,7 @@ function buildSpecsList(specs) {
 
         async function init() {
             await loadDataFromSupabase();
+            await loadBrandCounts();
             const container = document.getElementById('page-content');
             renderHome(container);
             document.getElementById('btn-us').classList.add('bg-slate-700', 'text-white');
