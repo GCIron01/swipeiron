@@ -207,6 +207,7 @@
                 const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
                 const isRoller = isRollerSubcategory(subcategory);
                 const isDozer = isDozerSubcategory(subcategory);
+                const isBackhoe = isBackhoeSubcategory(subcategory);
 
                 let weight = specs.operating_weight_lbs || 0;
                 let hp = specs.gross_hp || specs.net_hp || 0;
@@ -237,6 +238,14 @@
                     statsHTML = `
                         <div class="grid grid-cols-2 gap-4 text-center mt-6">
                             <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                        </div>
+                    `;
+                } else if (isBackhoe) {
+                    statsHTML = `
+                        <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                             <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
                         </div>
                     `;
@@ -332,6 +341,7 @@
             const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
             const isRoller = isRollerSubcategory(subcategory);
             const isDozer = isDozerSubcategory(subcategory);
+            const isBackhoe = isBackhoeSubcategory(subcategory);
 
             const hpValue = specs.net_hp || specs.gross_hp || null;
             const hpLabel = specs.net_hp ? 'Net Power' : (specs.gross_hp ? 'Gross Power' : 'Horsepower');
@@ -353,6 +363,15 @@
                 quickStatsHTML = `
                     ${createRollerQuickStat('Weight', dozerWeight, weightUnit)}
                     ${createRollerQuickStat('HP', dozerHp, dozerHp === '—' ? '' : 'hp')}
+                `;
+            } else if (isBackhoe) {
+                const backhoeWeight = formatStoredWeight(model.keyattribute_weight);
+                const backhoeHp = formatStoredNumber(model.keyattribute_hp);
+                const weightUnit = backhoeWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                quickStatsHTML = `
+                    ${createRollerQuickStat('Weight', backhoeWeight, weightUnit)}
+                    ${createRollerQuickStat('Dig Depth', '—', '')}
+                    ${createRollerQuickStat('HP', backhoeHp, backhoeHp === '—' ? '' : 'hp')}
                 `;
             } else if (isMiniExcavator) {
                 quickStatsHTML = `
@@ -480,6 +499,10 @@
 
         function isDozerSubcategory(subcategory) {
             return subcategory.includes('Bulldozer') || subcategory.includes('Wheel Dozer');
+        }
+
+        function isBackhoeSubcategory(subcategory) {
+            return subcategory.includes('Backhoe');
         }
 
         function formatStoredNumber(raw) {
