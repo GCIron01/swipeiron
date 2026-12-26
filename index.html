@@ -316,31 +316,140 @@
 }
     // ==================== CONSTRUCTION (DEFAULT) ====================
     else {
-        const weight = model.operating_weight_lbs || specs.operating_weight_lbs || '—';
-        const hp = model.engine_hp || specs.engine_hp || '—';
-        const bucket = model.bucket_capacity_cy || specs.bucket_capacity_cy || '—';
-
-        return `
-            <div onclick="showModelDetail(${model.id})" class="equipment-card bg-slate-900 hover:bg-slate-800 p-6 rounded-3xl cursor-pointer border border-slate-800">
-                <div class="flex justify-between">
-                    <div>
-                        <div class="text-sm text-slate-400">${model.year || ''} • ${model.category || ''}</div>
-                        <div class="font-bold text-xl">${model.brand} ${model.model}</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-xs text-slate-500">NEW</div>
-                        <div class="font-semibold">$${(model.new_price_usd || 0).toLocaleString()}</div>
-                    </div>
-                </div>
-                <div class="mt-6 grid grid-cols-3 gap-4 text-center text-sm">
-                    <div><div class="text-[#f97316] font-bold">${weight}</div><div class="text-xs text-slate-500">lbs</div></div>
-                    <div><div class="text-[#f97316] font-bold">${hp}</div><div class="text-xs text-slate-500">hp</div></div>
-                    <div><div class="text-[#f97316] font-bold">${bucket}</div><div class="text-xs text-slate-500">ft / cy</div></div>
-                </div>
-            </div>
-        `;
+        return createConstructionCardHTML(model);
     }
 }
+
+        function isRollerSubcategory(subcategory) {
+            return [
+                'Rollers',
+                'Asphalt Tandem Rollers',
+                'Pneumatic Tire Rollers',
+                'Trench Rollers',
+                'Landfill Compactors'
+            ].includes(subcategory);
+        }
+
+        function isDozerSubcategory(subcategory) {
+            return subcategory.includes('Bulldozer') || subcategory.includes('Wheel Dozer');
+        }
+
+        function isBackhoeSubcategory(subcategory) {
+            return subcategory.includes('Backhoe');
+        }
+
+        function formatStoredNumber(raw) {
+            if (raw === null || raw === undefined || raw === '') return '—';
+            const value = Number(raw);
+            if (Number.isNaN(value)) return '—';
+            return value;
+        }
+
+        function formatStoredWeight(raw) {
+            const value = formatStoredNumber(raw);
+            if (value === '—') return '—';
+            if (currentUnit === 'metric') return Math.round(value * 0.4536);
+            return value;
+        }
+
+        function createConstructionCardHTML(model) {
+            const specs = model.specs || {};
+            const subcategory = model.subcategory || '';
+
+            let powerBadge = '';
+            if (subcategory.toLowerCase().includes('electric')) {
+                powerBadge = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-900 text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-bolt"></i> Electric</span>`;
+            } else if (subcategory.toLowerCase().includes('hybrid')) {
+                powerBadge = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-900 text-purple-400 flex items-center gap-1"><i class="fa-solid fa-sync"></i> Hybrid</span>`;
+            } else {
+                powerBadge = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-900 text-amber-400 flex items-center gap-1"><i class="fa-solid fa-gas-pump"></i> Engine</span>`;
+            }
+
+            const isMiniExcavator = subcategory.includes('Mini Excavator');
+            const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
+            const isRoller = isRollerSubcategory(subcategory);
+            const isDozer = isDozerSubcategory(subcategory);
+            const isBackhoe = isBackhoeSubcategory(subcategory);
+
+            let weight = specs.operating_weight_lbs || 0;
+            let hp = specs.gross_hp || specs.net_hp || 0;
+            let capacity = specs.rated_operating_capacity_lbs || specs.rated_operating_capacity_35_lbs || 0;
+            let digDepth = specs.max_dig_depth_ft || 0;
+
+            if (currentUnit === 'metric') {
+                weight = Math.round(weight * 0.4536);
+                capacity = Math.round(capacity * 0.4536);
+                digDepth = digDepth > 0 ? (digDepth * 0.3048).toFixed(1) : 0;
+            }
+
+            let statsHTML = '';
+            if (isRoller) {
+                statsHTML = `
+                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                        <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                        <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                        <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                    </div>
+                `;
+            } else if (isDozer) {
+                statsHTML = `
+                    <div class="grid grid-cols-2 gap-4 text-center mt-6">
+                        <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                        <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                    </div>
+                `;
+            } else if (isBackhoe) {
+                statsHTML = `
+                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                        <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                        <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                        <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                    </div>
+                `;
+            } else if (isMiniExcavator) {
+                statsHTML = `
+                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                        <div><div class="text-xs text-slate-500">Operating Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                        <div><div class="text-xs text-slate-500">Max Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">${digDepth}</div></div>
+                        <div><div class="text-xs text-slate-500">Net Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
+                    </div>
+                `;
+            } else if (isSkidOrCTL) {
+                statsHTML = `
+                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                        <div><div class="text-xs text-slate-500">Operating Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                        <div><div class="text-xs text-slate-500">Operating Capacity</div><div class="text-2xl font-bold text-[#f97316]">${capacity}</div></div>
+                        <div><div class="text-xs text-slate-500">Gross Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
+                    </div>
+                `;
+            } else {
+                statsHTML = `
+                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                        <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                        <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
+                        <div><div class="text-xs text-slate-500">Capacity</div><div class="text-2xl font-bold text-[#f97316]">${capacity}</div></div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div onclick="showModelDetail(${model.id})" class="equipment-card bg-slate-900 hover:bg-slate-800 p-6 rounded-3xl cursor-pointer border border-slate-800">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-700 text-slate-200">${subcategory}</span>
+                                ${powerBadge}
+                            </div>
+                            <div class="font-bold text-xl">${model.brand} ${model.model}</div>
+                        </div>
+                    </div>
+                    ${statsHTML}
+                    <div class="mt-5 pt-4 border-t border-slate-800 flex justify-between text-xs text-slate-400">
+                        <div>Click for full specs →</div>
+                    </div>
+                </div>
+            `;
+        }
         function showPage(page) {
             currentPage = page;
             const container = document.getElementById('page-content');
@@ -375,7 +484,7 @@
                     <div class="font-semibold text-lg">Aerial Brands</div>
                     <div class="text-xs text-slate-400 mt-1">JLG, Genie, Skyjack...</div>
                 </a>
-                <a href="#" onclick="showPage('construction'); return false;" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
+                <a href="construction.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">Construction Brands</div>
                     <div class="text-xs text-slate-400 mt-1">Cat, Komatsu, Volvo...</div>
                 </a>
