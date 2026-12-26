@@ -453,6 +453,14 @@
             return getWheelLoaderBucketCapacityText(specs) || '—';
         }
 
+        function getWheelLoaderBucketCapacityCardParts(specs) {
+            const text = formatWheelLoaderBucketCapacity(specs);
+            if (text === '—') return { value: '—', unit: '' };
+            const match = text.match(/^(.*?)\s+(cu\.?\s*yd)$/i);
+            if (match) return { value: match[1].trim(), unit: match[2] };
+            return { value: text, unit: 'cu yd' };
+        }
+
         function wheelLoaderBucketCapacityUnit(specs) {
             const text = getWheelLoaderBucketCapacityText(specs);
             if (!text) return '';
@@ -558,17 +566,16 @@
                     </div>
                 `;
             } else if (isWheelLoader) {
-                const bucketCapacity = formatWheelLoaderBucketCapacity(specs);
-                const bucketUnit = wheelLoaderBucketCapacityUnit(specs);
+                const bucketParts = getWheelLoaderBucketCapacityCardParts(specs);
                 statsHTML = `
-                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                    <div class="grid grid-cols-2 gap-4 text-center mt-6">
                         <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                         <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
-                        <div>
-                            <div class="text-xs text-slate-500">Bucket Capacity</div>
-                            <div class="text-lg font-bold text-[#f97316] leading-snug">${escapeHtml(bucketCapacity)}</div>
-                            ${bucketUnit ? `<div class="text-xs text-slate-500">${bucketUnit}</div>` : ''}
-                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <div class="text-xs text-slate-500">Bucket Capacity</div>
+                        <div class="text-2xl font-bold text-[#f97316] leading-snug">${escapeHtml(bucketParts.value)}</div>
+                        ${bucketParts.unit ? `<div class="text-xs text-slate-500">${escapeHtml(bucketParts.unit)}</div>` : ''}
                     </div>
                 `;
             } else {
