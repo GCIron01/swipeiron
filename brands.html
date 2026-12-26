@@ -59,8 +59,8 @@
 
     <script>
         const SUPABASE_URL = 'https://kffjahvpapxekbjfhinm.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmZmphaHZwYXB4ZWtiamZoaW5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjUxMDMsImV4cCI6MjA4OTQ0MTEwM30.EZkCFq0y6Mr9Rt5rn51khbif4aK_cd6ACE-6qw9MZgU';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPABASE_KEY = 'sb_publishable_8jEfhEqfTx71HPiyUcybYg_A3mGzlm0';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let equipmentDatabase = [];
         let currentBrand = null;
@@ -301,7 +301,7 @@
                 }
 
                 statsHTML = `
-                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                    <div class="grid grid-cols-3 gap-3 text-center mt-6">
                         <div>
                             <div class="text-xs text-slate-500">Capacity</div>
                             <div class="text-2xl font-bold text-[#f97316]">${capacity}</div>
@@ -309,11 +309,11 @@
                         </div>
                         <div>
                             <div class="text-xs text-slate-500">Tire Type</div>
-                            <div class="text-2xl font-bold text-[#f97316]">${escapeHtml(tireType)}</div>
+                            <div class="text-lg font-bold text-[#f97316] break-words leading-tight">${escapeHtml(tireType)}</div>
                         </div>
                         <div>
                             <div class="text-xs text-slate-500">Power</div>
-                            <div class="text-2xl font-bold text-[#f97316]">${escapeHtml(power)}</div>
+                            <div class="text-lg font-bold text-[#f97316] break-words leading-tight">${escapeHtml(power)}</div>
                         </div>
                     </div>
                 `;
