@@ -66,11 +66,70 @@
         let compareList = [];
         let currentPage = 'home';
         let currentBrand = null;
+        let brandCounts = {
+            all: null,
+            aerial: null,
+            construction: null,
+            materialHandling: null
+        };
 
         async function loadDataFromSupabase() {
             const { data, error } = await supabaseClient.from('equipment_models').select('*').order('brand', { ascending: true });
             if (error) { alert('Error loading data'); return; }
             equipmentDatabase = data;
+        }
+
+        async function loadBrandCountRows() {
+            const pageSize = 1000;
+            let from = 0;
+            const all = [];
+
+            while (true) {
+                const { data, error } = await supabaseClient
+                    .from('equipment_models')
+                    .select('brand,category,subcategory')
+                    .order('id', { ascending: true })
+                    .range(from, from + pageSize - 1);
+
+                if (error) throw error;
+                all.push(...(data || []));
+                if (!data || data.length < pageSize) break;
+                from += pageSize;
+            }
+
+            return all;
+        }
+
+        function isAerialBrandModel(model) {
+            return model.category === 'Aerial' || (model.subcategory && model.subcategory.includes('Scissor'));
+        }
+
+        function countDistinctBrands(models) {
+            return new Set(models.map(m => m.brand).filter(Boolean)).size;
+        }
+
+        async function loadBrandCounts() {
+            try {
+                const rows = await loadBrandCountRows();
+                brandCounts = {
+                    all: countDistinctBrands(rows),
+                    aerial: countDistinctBrands(rows.filter(isAerialBrandModel)),
+                    construction: countDistinctBrands(rows.filter(m => m.category === 'Construction')),
+                    materialHandling: countDistinctBrands(rows.filter(m => m.category === 'Material Handling'))
+                };
+            } catch (err) {
+                brandCounts = {
+                    all: null,
+                    aerial: null,
+                    construction: null,
+                    materialHandling: null
+                };
+            }
+        }
+
+        function formatBrandCount(count) {
+            if (count === null || count === undefined) return '';
+            return `${count} brand${count === 1 ? '' : 's'}`;
         }
 
         function switchUnit(unit) {
@@ -479,18 +538,22 @@
                 <a href="brands.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">All Brands</div>
                     <div class="text-xs text-slate-400 mt-1">Aerial + Construction</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.all)}</div>
                 </a>
                 <a href="#" onclick="showPage('aerial'); return false;" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">Aerial Brands</div>
                     <div class="text-xs text-slate-400 mt-1">JLG, Genie, Skyjack...</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.aerial)}</div>
                 </a>
                 <a href="construction.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">Construction Brands</div>
                     <div class="text-xs text-slate-400 mt-1">Cat, Komatsu, Volvo...</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.construction)}</div>
                 </a>
                 <a href="materialhandling.html" class="block bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/40 p-5 rounded-2xl text-center transition-all">
                     <div class="font-semibold text-lg">Material Handling Brands</div>
                     <div class="text-xs text-slate-400 mt-1">Hyster, Yale, Toyota...</div>
+                    <div class="text-sm text-[#f97316] mt-2 font-semibold">${formatBrandCount(brandCounts.materialHandling)}</div>
                 </a>
             </div>
         </div>
@@ -1044,6 +1107,7 @@ function buildSpecsList(specs) {
 
         async function init() {
             await loadDataFromSupabase();
+            await loadBrandCounts();
             const container = document.getElementById('page-content');
             renderHome(container);
             document.getElementById('btn-us').classList.add('bg-slate-700', 'text-white');
