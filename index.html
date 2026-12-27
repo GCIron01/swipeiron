@@ -431,6 +431,10 @@
             return subcategory.includes('Backhoe');
         }
 
+        function isExcavatorSubcategory(subcategory) {
+            return subcategory.includes('Mini Excavator') || subcategory.includes('Large Excavator');
+        }
+
         function isWheelLoaderSubcategory(subcategory) {
             return subcategory === 'Wheel Loader';
         }
@@ -507,7 +511,7 @@
                 powerBadge = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-900 text-amber-400 flex items-center gap-1"><i class="fa-solid fa-gas-pump"></i> Engine</span>`;
             }
 
-            const isMiniExcavator = subcategory.includes('Mini Excavator');
+            const isExcavator = isExcavatorSubcategory(subcategory);
             const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
             const isRoller = isRollerSubcategory(subcategory);
             const isDozer = isDozerSubcategory(subcategory);
@@ -549,7 +553,7 @@
                         <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
                     </div>
                 `;
-            } else if (isMiniExcavator) {
+            } else if (isExcavator) {
                 statsHTML = `
                     <div class="grid grid-cols-3 gap-4 text-center mt-6">
                         <div><div class="text-xs text-slate-500">Operating Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
@@ -780,7 +784,7 @@
                 powerBadge = `<span class="px-4 py-1.5 rounded-full text-sm font-semibold bg-amber-900 text-amber-400 flex items-center gap-2"><i class="fa-solid fa-gas-pump"></i> Engine</span>`;
             }
 
-            const isMiniExcavator = subcategory.includes('Mini Excavator');
+            const isExcavator = isExcavatorSubcategory(subcategory);
             const isSkidOrCTL = subcategory.includes('Skid Steer') || subcategory.includes('Compact Track');
             const isRoller = isRollerSubcategory(subcategory);
             const isDozer = isDozerSubcategory(subcategory);
@@ -816,7 +820,7 @@
                     ${createConstructionDashStat('Dig Depth', '—', '')}
                     ${createConstructionDashStat('HP', backhoeHp, backhoeHp === '—' ? '' : 'hp')}
                 `;
-            } else if (isMiniExcavator) {
+            } else if (isExcavator) {
                 quickStatsHTML = `
                     ${createConstructionQuickStat('Operating Weight', specs.operating_weight_lbs, 'lbs')}
                     ${createConstructionQuickStat('Max Dig Depth', specs.max_dig_depth_ft, 'ft')}
