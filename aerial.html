@@ -460,12 +460,12 @@
                     <a href="sitemap.html" class="hover:text-[#f97316]">Sitemap</a>
                 </nav>
             </div>
-            <p class="mt-6 text-xs text-slate-500">&copy; <span class="js-current-year">2026</span> SwipeIron. All rights reserved.</p>
+            <p class="mt-6 text-xs text-slate-500">&copy; <span class="js-current-year">2027</span> SwipeIron. All rights reserved.</p>
         </div>
     </footer>
     <script>
         document.querySelectorAll('.js-current-year').forEach(function (el) {
-            el.textContent = String(new Date().getFullYear());
+            el.textContent = String(Math.max(2027, new Date().getFullYear()));
         });
     </script>
 </body>
