@@ -527,7 +527,8 @@
         }
 
         function isExcavatorSubcategory(subcategory) {
-            return subcategory.includes('Mini Excavator') || subcategory.includes('Large Excavator');
+            const name = String(subcategory || '').toLowerCase();
+            return name.includes('mini excavator') || name.includes('mid-size excavator') || name.includes('large excavator') || name.includes('wheeled excavator');
         }
 
         function isWheelLoaderSubcategory(subcategory) {
