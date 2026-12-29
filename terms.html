@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Terms of Service for SwipeIron.">
+    <title>Terms of Service | SwipeIron</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        :root { --orange: #f97316; }
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 bg-[#f97316] rounded flex items-center justify-center text-white font-bold text-2xl shrink-0">S</div>
+                <div class="text-2xl md:text-3xl font-semibold tracking-tight truncate">SwipeIron</div>
+            </a>
+            <div class="hidden md:flex items-center gap-6 text-sm md:text-base font-medium">
+                <a href="index.html" class="hover:text-[#f97316]">Home</a>
+                <a href="brands.html" class="hover:text-[#f97316]">Brands</a>
+                <a href="construction.html" class="hover:text-[#f97316]">Construction</a>
+                <a href="aerial.html" class="hover:text-[#f97316]">Aerial</a>
+                <a href="materialhandling.html" class="hover:text-[#f97316]">Material Handling</a>
+                <a href="compare.html" class="hover:text-[#f97316]">Compare</a>
+            </div>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                    class="md:hidden w-10 h-10 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 hover:text-white"
+                    aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden border-t border-slate-800 bg-slate-900">
+            <div class="px-4 py-3 flex flex-col gap-1 text-sm font-medium">
+                <a href="index.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Home</a>
+                <a href="brands.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Brands</a>
+                <a href="construction.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Construction</a>
+                <a href="aerial.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Aerial</a>
+                <a href="materialhandling.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Material Handling</a>
+                <a href="compare.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Compare</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-7xl mx-auto px-4 md:px-6 py-10 w-full">
+        <p class="text-sm text-[#f97316] font-medium mb-3">Terms of Service</p>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tight mb-3">Terms of Service</h1>
+        <p class="text-sm text-slate-400 mb-8">Last updated: December 29, 2026</p>
+        <div class="max-w-3xl space-y-6 text-slate-300 leading-relaxed">
+            <p>These terms apply to your use of SwipeIron. By using the site, you agree to them.</p>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Informational use only</h2>
+                <p>SwipeIron is provided for general information and equipment comparison. The site is not a dealer, rental house, or manufacturer, and it does not sell equipment.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Specifications provided as-is</h2>
+                <p>Specifications, descriptions, and other content are provided as-is for reference, without warranty of any kind. Figures come from manufacturer published documents and may be incomplete, outdated, or different from a particular machine.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Verify with the manufacturer or dealer</h2>
+                <p>Always confirm specifications, availability, pricing, and suitability with the manufacturer or an authorized dealer before you make a purchase, rental, or operating decision.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Trademarks</h2>
+                <p>Brand names, logos, and trademarks belong to their owners. SwipeIron is not affiliated with, sponsored by, or endorsed by equipment manufacturers.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Third-party links</h2>
+                <p>The site may link to third-party websites. SwipeIron does not control those sites and is not responsible for their content or practices.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Limitation of liability</h2>
+                <p>To the fullest extent permitted by law, SwipeIron is not liable for any loss or damage arising from your use of the site or from reliance on information shown here. You use the site at your own risk.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Changes to these terms</h2>
+                <p>SwipeIron may update these terms from time to time. The “Last updated” date at the top of this page shows when they last changed. Continued use of the site after an update means you accept the revised terms.</p>
+            </section>
+            <section>
+                <h2 class="text-xl font-semibold text-white mb-2">Contact</h2>
+                <p>Questions about these terms can be sent through the <a href="contact.html" class="text-[#f97316] hover:underline">contact page</a>.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#f97316] rounded flex items-center justify-center text-white font-bold">S</div>
+                    <span class="font-semibold tracking-tight">SwipeIron</span>
+                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+                    <a href="about.html" class="hover:text-[#f97316]">About Us</a>
+                    <a href="contact.html" class="hover:text-[#f97316]">Contact</a>
+                    <a href="terms.html" class="hover:text-[#f97316]">Terms of Service</a>
+                    <a href="privacy.html" class="hover:text-[#f97316]">Privacy Policy</a>
+                    <a href="sitemap.html" class="hover:text-[#f97316]">Sitemap</a>
+                </nav>
+            </div>
+            <p class="mt-6 text-xs text-slate-500">&copy; <span class="js-current-year">2026</span> SwipeIron. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            button.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+        }
+
+        document.querySelectorAll('.js-current-year').forEach(function (el) {
+            el.textContent = String(new Date().getFullYear());
+        });
+
+    </script>
+</body>
+</html>
