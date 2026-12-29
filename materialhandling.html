@@ -16,6 +16,30 @@
             color: white;
             border-color: #f97316;
         }
+        .dimensions-info { position: relative; display: inline-flex; align-items: center; }
+        .dimensions-info-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 1.15rem; height: 1.15rem; padding: 0; border: 0; background: transparent;
+            color: #94a3b8; cursor: pointer; line-height: 1; font-size: 0.95rem;
+        }
+        .dimensions-info-btn:hover,
+        .dimensions-info-btn:focus-visible,
+        .dimensions-info.is-open .dimensions-info-btn { color: #f97316; }
+        .dimensions-info-btn:focus { outline: none; }
+        .dimensions-info-btn:focus-visible { border-radius: 9999px; box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #f97316; }
+        .dimensions-info-popover {
+            display: none; position: absolute; left: 0; top: calc(100% + 0.45rem); z-index: 130;
+            width: min(20rem, calc(100vw - 3.5rem)); padding: 0.6rem 0.75rem;
+            border: 1px solid #334155; border-radius: 0.75rem; background: #1e293b;
+            color: #e2e8f0; font-size: 0.8125rem; font-weight: 400; line-height: 1.4;
+            box-shadow: 0 12px 24px rgb(0 0 0 / 0.35); text-align: left; white-space: normal;
+        }
+        .dimensions-info.is-open .dimensions-info-popover,
+        .dimensions-info.is-hover .dimensions-info-popover,
+        .dimensions-info:has(.dimensions-info-btn:focus-visible) .dimensions-info-popover { display: block; }
+        @media (hover: hover) and (pointer: fine) {
+            .dimensions-info:hover .dimensions-info-popover { display: block; }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-200">
@@ -84,6 +108,120 @@
     </div>
 
     <script>
+        function dimensionsInfoMarkup() {
+            return `<span class="dimensions-info"><button type="button" class="dimensions-info-btn" aria-label="About dimensions" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><span class="dimensions-info-popover" role="tooltip">Dimensions may vary based on options, attachments, and machine configuration. See the manufacturer's spec sheet for exact figures.</span></span>`;
+        }
+
+        function dimensionsInfoIsShown(wrap) {
+            if (!wrap) return false;
+            if (wrap.classList.contains('is-open') || wrap.classList.contains('is-hover')) return true;
+            const btn = wrap.querySelector('.dimensions-info-btn');
+            if (btn && btn.matches(':focus-visible')) return true;
+            return window.matchMedia('(hover: hover) and (pointer: fine)').matches && wrap.matches(':hover');
+        }
+
+        function placeDimensionsInfoPopover(wrap) {
+            const pop = wrap && wrap.querySelector('.dimensions-info-popover');
+            if (!pop) return;
+            pop.style.left = '0px';
+            pop.style.right = 'auto';
+            if (!dimensionsInfoIsShown(wrap)) return;
+            const pad = 12;
+            const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+            const rect = pop.getBoundingClientRect();
+            if (rect.right > viewportWidth - pad) {
+                pop.style.left = `${Math.min(0, viewportWidth - pad - rect.right)}px`;
+            }
+            const adjusted = pop.getBoundingClientRect();
+            if (adjusted.left < pad) {
+                pop.style.left = `${pad - wrap.getBoundingClientRect().left}px`;
+            }
+        }
+
+        function syncDimensionsInfo(wrap) {
+            if (!wrap) return;
+            const btn = wrap.querySelector('.dimensions-info-btn');
+            if (btn) btn.setAttribute('aria-expanded', dimensionsInfoIsShown(wrap) ? 'true' : 'false');
+            placeDimensionsInfoPopover(wrap);
+        }
+
+        function closeAllDimensionsInfo() {
+            document.querySelectorAll('.dimensions-info').forEach(function (wrap) {
+                wrap.classList.remove('is-open', 'is-hover');
+                syncDimensionsInfo(wrap);
+            });
+            const active = document.activeElement;
+            if (active && active.classList && active.classList.contains('dimensions-info-btn')) active.blur();
+        }
+
+        function initDimensionsInfo() {
+            if (window.__swipeironDimensionsInfoBound) return;
+            window.__swipeironDimensionsInfoBound = true;
+            let lastPointerType = 'mouse';
+
+            document.addEventListener('pointerdown', function (event) {
+                lastPointerType = event.pointerType || 'mouse';
+            }, true);
+
+            document.addEventListener('click', function (event) {
+                const btn = event.target.closest('.dimensions-info-btn');
+                if (btn) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const wrap = btn.closest('.dimensions-info');
+                    const open = !wrap.classList.contains('is-open');
+                    document.querySelectorAll('.dimensions-info.is-open').forEach(function (other) {
+                        if (other !== wrap) other.classList.remove('is-open');
+                    });
+                    wrap.classList.toggle('is-open', open);
+                    if (!open) {
+                        wrap.classList.remove('is-hover');
+                        btn.blur();
+                    }
+                    document.querySelectorAll('.dimensions-info').forEach(syncDimensionsInfo);
+                    return;
+                }
+                if (!event.target.closest('.dimensions-info-popover')) {
+                    closeAllDimensionsInfo();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeAllDimensionsInfo();
+            });
+
+            document.addEventListener('mouseover', function (event) {
+                const wrap = event.target.closest('.dimensions-info');
+                if (!wrap || lastPointerType === 'touch') return;
+                wrap.classList.add('is-hover');
+                syncDimensionsInfo(wrap);
+            });
+
+            document.addEventListener('mouseout', function (event) {
+                const wrap = event.target.closest('.dimensions-info');
+                if (!wrap) return;
+                const next = event.relatedTarget;
+                if (next && wrap.contains(next)) return;
+                wrap.classList.remove('is-hover');
+                syncDimensionsInfo(wrap);
+            });
+
+            document.addEventListener('focusin', function (event) {
+                const wrap = event.target.closest('.dimensions-info');
+                if (wrap) syncDimensionsInfo(wrap);
+            });
+
+            document.addEventListener('focusout', function (event) {
+                const wrap = event.target.closest('.dimensions-info');
+                if (!wrap) return;
+                const next = event.relatedTarget;
+                if (next && wrap.contains(next)) return;
+                syncDimensionsInfo(wrap);
+            });
+        }
+
+        initDimensionsInfo();
+
         const SUPABASE_URL = 'https://kffjahvpapxekbjfhinm.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_8jEfhEqfTx71HPiyUcybYg_A3mGzlm0';
         
@@ -357,7 +495,7 @@ function showModelDetail(id) {
 
                 <!-- Dimensions (only if data exists) -->
                 ${(dimensions.overall_length_in || dimensions.overall_width_in || dimensions.overall_height_in) ? `
-                <h3 class="text-xl font-semibold mb-4 text-slate-300">Dimensions</h3>
+                <h3 class="text-xl font-semibold mb-4 text-slate-300 flex items-center gap-2">Dimensions ${dimensionsInfoMarkup()}</h3>
                 <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 mb-8">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div>
