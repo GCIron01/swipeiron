@@ -289,9 +289,25 @@
         let currentSubcategory = null;
 
         async function loadData() {
-            const { data, error } = await supabaseClient.from('equipment_models').select('*').order('brand');
-            if (error) { alert('Failed to load data'); return; }
-            equipmentDatabase = data;
+            const pageSize = 1000;
+            let from = 0;
+            const all = [];
+
+            while (true) {
+                const { data, error } = await supabaseClient
+                    .from('equipment_models')
+                    .select('*')
+                    .order('brand')
+                    .order('id', { ascending: true })
+                    .range(from, from + pageSize - 1);
+
+                if (error) { alert('Failed to load data'); return; }
+                all.push(...(data || []));
+                if (!data || data.length < pageSize) break;
+                from += pageSize;
+            }
+
+            equipmentDatabase = all;
             renderSubcategories();
         }
 
