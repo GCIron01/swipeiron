@@ -108,8 +108,25 @@
     </div>
 
     <script>
+        function specInfoMarkup(ariaLabel, text) {
+            return `<span class="dimensions-info"><button type="button" class="dimensions-info-btn" aria-label="${ariaLabel}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><span class="dimensions-info-popover" role="tooltip">${text}</span></span>`;
+        }
+
         function dimensionsInfoMarkup() {
-            return `<span class="dimensions-info"><button type="button" class="dimensions-info-btn" aria-label="About dimensions" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><span class="dimensions-info-popover" role="tooltip">Dimensions may vary based on options, attachments, and machine configuration. See the manufacturer's spec sheet for exact figures.</span></span>`;
+            return specInfoMarkup('About dimensions', 'Dimensions may vary based on options, attachments, and machine configuration. See the manufacturer\'s spec sheet for exact figures.');
+        }
+
+        function weightInfoMarkup() {
+            return specInfoMarkup('About weight', 'Weights may vary based on options, attachments, and machine configuration. See the manufacturer\'s spec sheet for exact figures.');
+        }
+
+        function isWeightSpec(labelOrKey) {
+            return /weight/i.test(String(labelOrKey || ''));
+        }
+
+        function specLabelHtml(label) {
+            if (!isWeightSpec(label)) return label;
+            return `<span class="inline-flex items-center gap-1">${label} ${weightInfoMarkup()}</span>`;
         }
 
         function dimensionsInfoIsShown(wrap) {
@@ -128,13 +145,25 @@
             if (!dimensionsInfoIsShown(wrap)) return;
             const pad = 12;
             const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+            let maxRight = viewportWidth - pad;
+            let minLeft = pad;
+            let node = wrap.parentElement;
+            while (node && node !== document.body) {
+                const style = window.getComputedStyle(node);
+                if (/(auto|scroll|hidden|clip)/.test(style.overflowX) || /(auto|scroll|hidden|clip)/.test(style.overflowY) || /(auto|scroll|hidden|clip)/.test(style.overflow)) {
+                    const box = node.getBoundingClientRect();
+                    maxRight = Math.min(maxRight, box.right - pad);
+                    minLeft = Math.max(minLeft, box.left + pad);
+                }
+                node = node.parentElement;
+            }
             const rect = pop.getBoundingClientRect();
-            if (rect.right > viewportWidth - pad) {
-                pop.style.left = `${Math.min(0, viewportWidth - pad - rect.right)}px`;
+            if (rect.right > maxRight) {
+                pop.style.left = `${Math.min(0, maxRight - rect.right)}px`;
             }
             const adjusted = pop.getBoundingClientRect();
-            if (adjusted.left < pad) {
-                pop.style.left = `${pad - wrap.getBoundingClientRect().left}px`;
+            if (adjusted.left < minLeft) {
+                pop.style.left = `${minLeft - wrap.getBoundingClientRect().left}px`;
             }
         }
 
@@ -368,7 +397,7 @@
                 if (isRoller) {
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatRollerWeight(model)}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatRollerWeight(model)}</div></div>
                             <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                             <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                         </div>
@@ -376,14 +405,14 @@
                 } else if (isDozer) {
                     statsHTML = `
                         <div class="grid grid-cols-2 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
                             <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
                         </div>
                     `;
                 } else if (isBackhoe) {
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
                             <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                             <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
                         </div>
@@ -391,7 +420,7 @@
                 } else if (isExcavator) {
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Operating Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Operating Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                             <div><div class="text-xs text-slate-500">Max Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">${digDepth}</div></div>
                             <div><div class="text-xs text-slate-500">Net Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
                         </div>
@@ -399,7 +428,7 @@
                 } else if (isSkidOrCTL) {
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Operating Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Operating Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                             <div><div class="text-xs text-slate-500">Operating Capacity</div><div class="text-2xl font-bold text-[#f97316]">${capacity}</div></div>
                             <div><div class="text-xs text-slate-500">Gross Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
                         </div>
@@ -408,7 +437,7 @@
                     const bucketParts = getWheelLoaderBucketCapacityCardParts(specs);
                     statsHTML = `
                         <div class="grid grid-cols-2 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                             <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
                         </div>
                         <div class="text-center mt-4">
@@ -420,7 +449,7 @@
                 } else {
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
-                            <div><div class="text-xs text-slate-500">Weight</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
+                            <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                             <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
                             <div><div class="text-xs text-slate-500">Capacity</div><div class="text-2xl font-bold text-[#f97316]">${capacity}</div></div>
                         </div>
@@ -647,13 +676,17 @@
         }
 
         function isRollerSubcategory(subcategory) {
-            return [
+            const rollerSubcategories = [
                 'Rollers',
                 'Asphalt Tandem Rollers',
                 'Pneumatic Tire Rollers',
                 'Trench Rollers',
                 'Landfill Compactors'
-            ].includes(subcategory);
+            ];
+            const name = String(subcategory || '');
+            if (rollerSubcategories.includes(name)) return true;
+            const baseName = name.replace(/^(Electric Powered|Hybrid Powered)\s+/i, '');
+            return baseName !== name && rollerSubcategories.includes(baseName);
         }
 
         function isDozerSubcategory(subcategory) {
@@ -740,7 +773,7 @@
             if (!value) return '';
             return `
                 <div class="bg-slate-800 rounded-2xl p-4">
-                    <div class="text-xs text-slate-400">${label}</div>
+                    <div class="text-xs text-slate-400">${specLabelHtml(label)}</div>
                     <div class="text-3xl font-bold text-[#f97316] mt-1">${Number(value).toLocaleString()}</div>
                     <div class="text-xs text-slate-500">${unit}</div>
                 </div>
@@ -751,7 +784,7 @@
             const display = value === '—' ? '—' : Number(value).toLocaleString();
             return `
                 <div class="bg-slate-800 rounded-2xl p-4">
-                    <div class="text-xs text-slate-400">${label}</div>
+                    <div class="text-xs text-slate-400">${specLabelHtml(label)}</div>
                     <div class="text-3xl font-bold text-[#f97316] mt-1">${display}</div>
                     <div class="text-xs text-slate-500">${unit}</div>
                 </div>
@@ -772,14 +805,14 @@
             priorityKeys.forEach(key => {
                 if (specs[key]) {
                     const label = specLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${label}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
+                    html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${specLabelHtml(label)}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
                 }
             });
 
             Object.keys(specs).forEach(key => {
                 if (!priorityKeys.includes(key) && specs[key]) {
                     const label = specLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${label}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
+                    html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${specLabelHtml(label)}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
                 }
             });
 

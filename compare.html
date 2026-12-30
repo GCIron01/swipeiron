@@ -136,8 +136,25 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        function specInfoMarkup(ariaLabel, text) {
+            return `<span class="dimensions-info"><button type="button" class="dimensions-info-btn" aria-label="${ariaLabel}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><span class="dimensions-info-popover" role="tooltip">${text}</span></span>`;
+        }
+
         function dimensionsInfoMarkup() {
-            return `<span class="dimensions-info"><button type="button" class="dimensions-info-btn" aria-label="About dimensions" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><span class="dimensions-info-popover" role="tooltip">Dimensions may vary based on options, attachments, and machine configuration. See the manufacturer's spec sheet for exact figures.</span></span>`;
+            return specInfoMarkup('About dimensions', 'Dimensions may vary based on options, attachments, and machine configuration. See the manufacturer\'s spec sheet for exact figures.');
+        }
+
+        function weightInfoMarkup() {
+            return specInfoMarkup('About weight', 'Weights may vary based on options, attachments, and machine configuration. See the manufacturer\'s spec sheet for exact figures.');
+        }
+
+        function isWeightSpec(labelOrKey) {
+            return /weight/i.test(String(labelOrKey || ''));
+        }
+
+        function specLabelHtml(label) {
+            if (!isWeightSpec(label)) return label;
+            return `<span class="inline-flex items-center gap-1">${label} ${weightInfoMarkup()}</span>`;
         }
 
         function dimensionsInfoIsShown(wrap) {
@@ -156,13 +173,25 @@
             if (!dimensionsInfoIsShown(wrap)) return;
             const pad = 12;
             const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+            let maxRight = viewportWidth - pad;
+            let minLeft = pad;
+            let node = wrap.parentElement;
+            while (node && node !== document.body) {
+                const style = window.getComputedStyle(node);
+                if (/(auto|scroll|hidden|clip)/.test(style.overflowX) || /(auto|scroll|hidden|clip)/.test(style.overflowY) || /(auto|scroll|hidden|clip)/.test(style.overflow)) {
+                    const box = node.getBoundingClientRect();
+                    maxRight = Math.min(maxRight, box.right - pad);
+                    minLeft = Math.max(minLeft, box.left + pad);
+                }
+                node = node.parentElement;
+            }
             const rect = pop.getBoundingClientRect();
-            if (rect.right > viewportWidth - pad) {
-                pop.style.left = `${Math.min(0, viewportWidth - pad - rect.right)}px`;
+            if (rect.right > maxRight) {
+                pop.style.left = `${Math.min(0, maxRight - rect.right)}px`;
             }
             const adjusted = pop.getBoundingClientRect();
-            if (adjusted.left < pad) {
-                pop.style.left = `${pad - wrap.getBoundingClientRect().left}px`;
+            if (adjusted.left < minLeft) {
+                pop.style.left = `${minLeft - wrap.getBoundingClientRect().left}px`;
             }
         }
 
@@ -430,7 +459,7 @@
 
         groupKeys.forEach(key => {
             const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            groupHtml += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${label}</td>`;
+            groupHtml += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${specLabelHtml(label)}</td>`;
 
             compareList.forEach(model => {
                 let value = model.specs && model.specs[key] ? model.specs[key] : '—';
@@ -479,7 +508,7 @@
         
         otherKeys.sort().forEach(key => {
             const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            html += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${label}</td>`;
+            html += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${specLabelHtml(label)}</td>`;
             
             compareList.forEach(model => {
                 let value = model.specs && model.specs[key] ? model.specs[key] : '—';
