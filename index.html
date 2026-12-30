@@ -673,13 +673,15 @@
         function formatDrumSize(raw) {
             const value = formatStoredNumber(raw);
             if (value === '—' || value === 0) return { value: '—', unit: '' };
-            return { value, unit: 'in' };
+            const rounded = Math.round(value);
+            if (rounded === 0) return { value: '—', unit: '' };
+            return { value: rounded, unit: '"' };
         }
 
         function formatDrumSizeCard(raw) {
             const drum = formatDrumSize(raw);
             if (drum.value === '—') return '—';
-            return `${drum.value} ${drum.unit}`;
+            return `${drum.value}${drum.unit}`;
         }
 
         function createConstructionCardHTML(model) {
