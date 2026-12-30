@@ -602,7 +602,7 @@
                 statsHTML = `
                     <div class="grid grid-cols-3 gap-4 text-center mt-6">
                         <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
-                        <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                        <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">${formatDrumSizeCard(specs.drum_width_in)}</div></div>
                         <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                     </div>
                 `;
@@ -1056,9 +1056,10 @@
             if (isRoller) {
                 const rollerWeight = formatStoredWeight(model.keyattribute_weight);
                 const weightUnit = rollerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                const drumSize = formatDrumSize(specs.drum_width_in);
                 quickStatsHTML = `
                     ${createConstructionDashStat('Weight', rollerWeight, weightUnit)}
-                    ${createConstructionDashStat('Drum Size', '—', '')}
+                    ${createConstructionDashStat('Drum Size', drumSize.value, drumSize.unit)}
                     ${createConstructionDashStat('Type', '—', '')}
                 `;
             } else if (isDozer) {
@@ -1276,6 +1277,18 @@
             if (value === '—') return '—';
             if (currentUnit === 'metric') return Math.round(value * 0.4536);
             return value;
+        }
+
+        function formatDrumSize(raw) {
+            const value = formatStoredNumber(raw);
+            if (value === '—' || value === 0) return { value: '—', unit: '' };
+            return { value, unit: 'in' };
+        }
+
+        function formatDrumSizeCard(raw) {
+            const drum = formatDrumSize(raw);
+            if (drum.value === '—') return '—';
+            return `${drum.value} ${drum.unit}`;
         }
 
         function createConstructionQuickStat(label, value, unit) {

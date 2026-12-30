@@ -398,7 +398,7 @@
                     statsHTML = `
                         <div class="grid grid-cols-3 gap-4 text-center mt-6">
                             <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatRollerWeight(model)}</div></div>
-                            <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                            <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">${formatDrumSizeCard(specs.drum_width_in)}</div></div>
                             <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
                         </div>
                     `;
@@ -533,9 +533,10 @@
             if (isRoller) {
                 const rollerWeight = formatRollerWeight(model);
                 const weightUnit = rollerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
+                const drumSize = formatDrumSize(specs.drum_width_in);
                 quickStatsHTML = `
                     ${createRollerQuickStat('Weight', rollerWeight, weightUnit)}
-                    ${createRollerQuickStat('Drum Size', '—', '')}
+                    ${createRollerQuickStat('Drum Size', drumSize.value, drumSize.unit)}
                     ${createRollerQuickStat('Type', '—', '')}
                 `;
             } else if (isDozer) {
@@ -767,6 +768,18 @@
 
         function formatRollerWeight(model) {
             return formatStoredWeight(model.keyattribute_weight);
+        }
+
+        function formatDrumSize(raw) {
+            const value = formatStoredNumber(raw);
+            if (value === '—' || value === 0) return { value: '—', unit: '' };
+            return { value, unit: 'in' };
+        }
+
+        function formatDrumSizeCard(raw) {
+            const drum = formatDrumSize(raw);
+            if (drum.value === '—') return '—';
+            return `${drum.value} ${drum.unit}`;
         }
 
         function createQuickStat(label, value, unit) {
