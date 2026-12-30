@@ -603,7 +603,7 @@
                     <div class="grid grid-cols-3 gap-4 text-center mt-6">
                         <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
                         <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">${formatDrumSizeCard(specs.drum_width_in)}</div></div>
-                        <div><div class="text-xs text-slate-500">Type</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                        <div><div class="text-xs text-slate-500">Type</div><div class="${rollerTypeCardClass(specs.roller_type)}">${formatRollerTypeCard(specs.roller_type)}</div></div>
                     </div>
                 `;
             } else if (isDozer) {
@@ -1057,10 +1057,11 @@
                 const rollerWeight = formatStoredWeight(model.keyattribute_weight);
                 const weightUnit = rollerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
                 const drumSize = formatDrumSize(specs.drum_width_in);
+                const rollerType = formatRollerType(specs.roller_type);
                 quickStatsHTML = `
                     ${createConstructionDashStat('Weight', rollerWeight, weightUnit)}
                     ${createConstructionDashStat('Drum Size', drumSize.value, drumSize.unit)}
-                    ${createConstructionDashStat('Type', '—', '')}
+                    ${createConstructionDashStat('Type', rollerType, '')}
                 `;
             } else if (isDozer) {
                 const dozerWeight = formatStoredWeight(model.keyattribute_weight);
@@ -1293,6 +1294,24 @@
             return `${drum.value}${drum.unit}`;
         }
 
+        function formatRollerType(raw) {
+            if (raw === null || raw === undefined) return '—';
+            const value = String(raw).trim();
+            return value ? value : '—';
+        }
+
+        function formatRollerTypeCard(raw) {
+            const value = formatRollerType(raw);
+            return value === '—' ? '—' : escapeHtml(value);
+        }
+
+        function rollerTypeCardClass(raw) {
+            const value = formatRollerType(raw);
+            if (value !== '—' && value.length > 9) return 'text-xs font-bold text-[#f97316] leading-tight';
+            if (value !== '—' && value.length > 6) return 'text-sm font-bold text-[#f97316] leading-tight';
+            return 'text-2xl font-bold text-[#f97316]';
+        }
+
         function createConstructionQuickStat(label, value, unit) {
             if (!value) return '';
             return `
@@ -1305,11 +1324,13 @@
         }
 
         function createConstructionDashStat(label, value, unit) {
-            const display = value === '—' ? '—' : Number(value).toLocaleString();
+            const isText = value !== '—' && Number.isNaN(Number(value));
+            const display = value === '—' ? '—' : (isText ? escapeHtml(String(value)) : Number(value).toLocaleString());
+            const valueClass = isText && String(value).length > 12 ? 'text-xl font-bold text-[#f97316] mt-1 leading-tight break-words' : 'text-3xl font-bold text-[#f97316] mt-1';
             return `
                 <div class="bg-slate-800 rounded-2xl p-4">
                     <div class="text-xs text-slate-400">${specLabelHtml(label)}</div>
-                    <div class="text-3xl font-bold text-[#f97316] mt-1">${display}</div>
+                    <div class="${valueClass}">${display}</div>
                     <div class="text-xs text-slate-500">${escapeHtml(unit)}</div>
                 </div>
             `;
