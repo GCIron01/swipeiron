@@ -1,6 +1,6 @@
-# Aerial brand photos
+# Brand photos
 
-Each Aerial brand page looks for photos in the public Supabase Storage bucket `images`.
+Each brand page looks for photos in the public Supabase Storage bucket `images`.
 
 Folder convention:
 
@@ -8,16 +8,7 @@ Folder convention:
 brand_images/<brand-slug>/
 ```
 
-Brand slugs:
-
-- `jlg`
-- `genie`
-- `mec`
-- `skyjack`
-- `haulotte`
-- `niftylift`
-- `lgmg`
-- `jcb`
+Brand slugs use the clean URL folder name, such as `jlg`, `bomag`, `hyster`, `john-deere`, `wacker-neuson`, and `skytrak`.
 
 Example: `images/brand_images/jlg/jlg-1.jpg`
 

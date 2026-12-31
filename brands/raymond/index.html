@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raymond Material Handling: Specs &amp; Comparisons | SwipeIron</title>
+    <meta name="description" content="Raymond material handling specs and comparisons on SwipeIron. Browse Raymond forklifts and telehandlers with capacity, lift height, and weight.">
+    <link rel="canonical" href="https://swipeiron.com/brands/raymond/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Raymond Material Handling: Specs &amp; Comparisons | SwipeIron">
+    <meta property="og:description" content="Raymond material handling specs and comparisons on SwipeIron. Browse Raymond forklifts and telehandlers with capacity, lift height, and weight.">
+    <meta property="og:url" content="https://swipeiron.com/brands/raymond/">
+    <meta property="og:site_name" content="SwipeIron">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Raymond Material Handling: Specs &amp; Comparisons | SwipeIron">
+    <meta name="twitter:description" content="Raymond material handling specs and comparisons on SwipeIron. Browse Raymond forklifts and telehandlers with capacity, lift height, and weight.">
+    <script type="application/ld+json" id="brand-jsonld">{"@context": "https://schema.org", "@graph": [{"@type": "Brand", "name": "Raymond", "url": "https://swipeiron.com/brands/raymond/"}, {"@type": "ItemList", "name": "Raymond models", "numberOfItems": 19, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Raymond 4460", "description": "3 Wheel Electric Forklift"}, {"@type": "ListItem", "position": 2, "name": "Raymond 4460 C30", "description": "3 Wheel Electric Forklift"}, {"@type": "ListItem", "position": 3, "name": "Raymond 4460 C35", "description": "3 Wheel Electric Forklift"}, {"@type": "ListItem", "position": 4, "name": "Raymond C30S", "description": "3 Wheel Electric Forklift"}, {"@type": "ListItem", "position": 5, "name": "Raymond C35S", "description": "3 Wheel Electric Forklift"}, {"@type": "ListItem", "position": 6, "name": "Raymond C40", "description": "3 Wheel Electric Forklift"}, {"@type": "ListItem", "position": 7, "name": "Raymond 4750", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 8, "name": "Raymond 4750 C30", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 9, "name": "Raymond 4750 C35", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 10, "name": "Raymond 4750 C80", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 11, "name": "Raymond 4760", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 12, "name": "Raymond 4800", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 13, "name": "Raymond 4810", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 14, "name": "Raymond 4810 C80", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 15, "name": "Raymond 4880", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 16, "name": "Raymond C100", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 17, "name": "Raymond C110", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 18, "name": "Raymond C120", "description": "Electric Forklift"}, {"@type": "ListItem", "position": 19, "name": "Raymond C90", "description": "Electric Forklift"}]}]}</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        .warm-orange { color: #f97316; }
+        .equipment-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .equipment-card:hover { transform: translateY(-4px); }
+        .filter-btn.active { background-color: #f97316; color: white; border-color: #f97316; }
+        .dimensions-info { position: relative; display: inline-flex; align-items: center; }
+        .dimensions-info-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 1.15rem; height: 1.15rem; padding: 0; border: 0; background: transparent;
+            color: #94a3b8; cursor: pointer; line-height: 1; font-size: 0.95rem;
+        }
+        .dimensions-info-btn:hover,
+        .dimensions-info-btn:focus-visible,
+        .dimensions-info.is-open .dimensions-info-btn { color: #f97316; }
+        .dimensions-info-btn:focus { outline: none; }
+        .dimensions-info-btn:focus-visible { border-radius: 9999px; box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #f97316; }
+        .dimensions-info-popover {
+            display: none; position: absolute; left: 0; top: calc(100% + 0.45rem); z-index: 130;
+            width: min(20rem, calc(100vw - 3.5rem)); padding: 0.6rem 0.75rem;
+            border: 1px solid #334155; border-radius: 0.75rem; background: #1e293b;
+            color: #e2e8f0; font-size: 0.8125rem; font-weight: 400; line-height: 1.4;
+            box-shadow: 0 12px 24px rgb(0 0 0 / 0.35); text-align: left; white-space: normal;
+        }
+        .dimensions-info.is-open .dimensions-info-popover,
+        .dimensions-info.is-hover .dimensions-info-popover,
+        .dimensions-info:has(.dimensions-info-btn:focus-visible) .dimensions-info-popover { display: block; }
+        @media (hover: hover) and (pointer: fine) {
+            .dimensions-info:hover .dimensions-info-popover { display: block; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200" data-brand="Raymond" data-brand-slug="raymond">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-warm-orange rounded-xl flex items-center justify-center">
+                    <span class="text-white font-bold text-2xl">S</span>
+                </div>
+                <span class="font-display text-2xl font-semibold tracking-tight">SwipeIron</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 md:gap-8 text-sm">
+                <a href="../../index.html" class="hover:text-white transition-colors">Home</a>
+                <a href="../../brands.html" class="hover:text-white transition-colors">Brands</a>
+                <a href="../../construction.html" class="hover:text-white transition-colors">Construction</a>
+                <a href="../../materialhandling.html" class="hover:text-white transition-colors">Material Handling</a>
+                <a href="../../compare.html" class="hover:text-white transition-colors">Compare</a>
+            </div>
+            <div>
+                <button onclick="showLogin()" class="px-4 py-2 text-sm border border-slate-700 hover:bg-slate-800 rounded-xl transition-colors">Log in</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-10">
+        <div class="flex items-center gap-4 mb-8">
+            <div class="w-14 h-14 bg-orange-500/10 rounded-2xl flex items-center justify-center">
+                <span class="text-orange-400 text-3xl font-bold">R</span>
+            </div>
+            <div>
+                <h1 class="text-4xl font-semibold tracking-tight">Raymond</h1>
+                <p class="text-slate-400">Material Handling • Forklifts</p>
+            </div>
+        </div>
+
+        <div class="max-w-3xl mb-8">
+            <p class="text-slate-300">Raymond manufactures forklifts and warehouse material handling equipment used in distribution and industrial facilities.</p>
+        </div>
+
+        <section id="brand-gallery" class="mb-10" hidden>
+            <h2 class="text-xl font-semibold mb-4">Raymond photos</h2>
+            <div id="brand-gallery-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+        </section>
+
+        <div class="flex items-center justify-between mb-6 gap-4 flex-wrap">
+            <h2 class="text-2xl font-semibold">Raymond Models</h2>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center bg-slate-900 rounded-2xl p-1 border border-slate-800">
+                    <button type="button" onclick="setUnit('us')" id="btn-us" class="px-5 py-2 rounded-xl text-sm font-medium bg-slate-700 text-white">Imperial (US)</button>
+                    <button type="button" onclick="setUnit('metric')" id="btn-metric" class="px-5 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white">Metric</button>
+                </div>
+                <a href="../../brands.html" class="text-sm text-orange-400 hover:underline">← Back to all brands</a>
+            </div>
+        </div>
+
+        <div id="filter-container" class="flex flex-wrap gap-2 mb-6"></div>
+
+        <div id="brand-main">
+            <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
+                <div id="results-count" class="text-sm text-slate-400"></div>
+            </div>
+            <ul id="static-model-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm text-slate-300 mb-6">
+                <li>4460 — 3 Wheel Electric Forklift</li>
+                <li>4460 C30 — 3 Wheel Electric Forklift</li>
+                <li>4460 C35 — 3 Wheel Electric Forklift</li>
+                <li>C30S — 3 Wheel Electric Forklift</li>
+                <li>C35S — 3 Wheel Electric Forklift</li>
+                <li>C40 — 3 Wheel Electric Forklift</li>
+                <li>4750 — Electric Forklift</li>
+                <li>4750 C30 — Electric Forklift</li>
+                <li>4750 C35 — Electric Forklift</li>
+                <li>4750 C80 — Electric Forklift</li>
+                <li>4760 — Electric Forklift</li>
+                <li>4800 — Electric Forklift</li>
+                <li>4810 — Electric Forklift</li>
+                <li>4810 C80 — Electric Forklift</li>
+                <li>4880 — Electric Forklift</li>
+                <li>C100 — Electric Forklift</li>
+                <li>C110 — Electric Forklift</li>
+                <li>C120 — Electric Forklift</li>
+                <li>C90 — Electric Forklift</li>
+            </ul>
+            <div id="equipment-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#f97316] rounded flex items-center justify-center text-white font-bold">S</div>
+                    <span class="font-semibold tracking-tight">SwipeIron</span>
+                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+                    <a href="../../about.html" class="hover:text-[#f97316]">About Us</a>
+                    <a href="../../contact.html" class="hover:text-[#f97316]">Contact</a>
+                    <a href="../../terms.html" class="hover:text-[#f97316]">Terms of Service</a>
+                    <a href="../../privacy.html" class="hover:text-[#f97316]">Privacy Policy</a>
+                    <a href="../../sitemap.html" class="hover:text-[#f97316]">Sitemap</a>
+                </nav>
+            </div>
+            <p class="mt-6 text-xs text-slate-500">&copy; <span class="js-current-year">2027</span> SwipeIron. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="../brand-page.js"></script>
+    <script>
+        document.querySelectorAll('.js-current-year').forEach(function (el) {
+            el.textContent = String(Math.max(2027, new Date().getFullYear()));
+        });
+        function showLogin() {
+            alert('Login coming soon!');
+        }
+    </script>
+</body>
+</html>
