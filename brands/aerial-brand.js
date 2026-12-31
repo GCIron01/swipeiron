@@ -1,5 +1,5 @@
 /* Aerial brand pages load live models from equipment_models.
-   Brand photos: upload 3 or 4 images to the Supabase Storage bucket Media,
+   Brand photos: upload 3 or 4 images to the public Supabase Storage bucket images,
    in the folder brand_images/<brand-slug>/ .
    Slugs: jlg, genie, mec, skyjack, haulotte, niftylift, lgmg, jcb.
    Use image files such as .jpg, .jpeg, .png, or .webp.
@@ -513,22 +513,16 @@
         grid.innerHTML = '';
         try {
             const folder = 'brand_images/' + brandSlug;
-            const { data, error } = await supabaseClient.storage.from('Media').list(folder, { limit: 8, sortBy: { column: 'name', order: 'asc' } });
+            const { data, error } = await supabaseClient.storage.from('images').list(folder, { limit: 8, sortBy: { column: 'name', order: 'asc' } });
             if (error || !data) return;
             const files = data.filter(function (file) {
-                return file && file.name && /\.(jpe?g|png|webp|gif)$/i.test(file.name);
+                return file && file.name && file.name !== '.emptyFolderPlaceholder' && /\.(jpe?g|png|webp|gif)$/i.test(file.name);
             }).slice(0, 4);
             if (!files.length) return;
 
-            const images = [];
-            for (const file of files) {
-                const path = folder + '/' + file.name;
-                const signed = await supabaseClient.storage.from('Media').createSignedUrl(path, 3600);
-                const publicUrl = supabaseClient.storage.from('Media').getPublicUrl(path).data.publicUrl;
-                const src = signed && signed.data && signed.data.signedUrl ? signed.data.signedUrl : publicUrl;
-                if (src) images.push(src);
-            }
-            if (!images.length) return;
+            const images = files.map(function (file) {
+                return 'https://kffjahvpapxekbjfhinm.supabase.co/storage/v1/object/public/images/' + folder + '/' + encodeURIComponent(file.name);
+            });
 
             images.forEach(function (src, index) {
                 const img = document.createElement('img');
