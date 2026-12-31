@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="See which Deutz, Kubota, Cummins, and Yanmar engine families appear across machine brands, and where to find official service networks and maintenance information.">
+    <title>Servicing Shared Engines in a Mixed Equipment Fleet | SwipeIron</title>
+    <link rel="canonical" href="https://swipeiron.com/articles/servicing-shared-engines-mixed-fleet.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Servicing Shared Engines in a Mixed Equipment Fleet | SwipeIron">
+    <meta property="og:description" content="See which Deutz, Kubota, Cummins, and Yanmar engine families appear across machine brands, and where to find official service networks and maintenance information.">
+    <meta property="og:url" content="https://swipeiron.com/articles/servicing-shared-engines-mixed-fleet.html">
+    <meta property="og:site_name" content="SwipeIron">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Servicing Shared Engines in a Mixed Equipment Fleet | SwipeIron">
+    <meta name="twitter:description" content="See which Deutz, Kubota, Cummins, and Yanmar engine families appear across machine brands, and where to find official service networks and maintenance information.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Servicing Shared Engines in a Mixed Equipment Fleet",
+      "description": "See which Deutz, Kubota, Cummins, and Yanmar engine families appear across machine brands, and where to find official service networks and maintenance information.",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "author": {
+        "@type": "Organization",
+        "name": "SwipeIron"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "SwipeIron",
+        "url": "https://swipeiron.com/"
+      },
+      "mainEntityOfPage": "https://swipeiron.com/articles/servicing-shared-engines-mixed-fleet.html"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "If two machines share an engine family, can the same technician service both?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Often yes for engine work such as filters, belts, diagnostics, and scheduled engine maintenance, when the technician already knows that Deutz, Kubota, Cummins, or Yanmar family. Cooling, mounts, aftertreatment packaging, and machine controls can still differ by machine brand."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where can I find an authorized Deutz, Kubota, Cummins, or Yanmar service location?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Deutz publishes a dealer search on deutz.com. Kubota Engine America publishes a sales and service locator on kubotaengine.com. Cummins publishes a sales and service location finder on cummins.com. Yanmar publishes a global dealer locator and a U.S. industrial engine distributor list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do all Deutz TCD 3.6 engines use the same aftertreatment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Deutz's TCD 3.6 L4 product page describes a DVERT oxidation catalyst for EU Stage IIIB and US EPA Tier 4, with a particulate filter available as an option, and says a particulate filter will be available for all engine types with EU Stage V. The catalog does not record the emissions rating, so confirm the aftertreatment on the engine in the machine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What maintenance interval should I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the interval in the engine maker's manual for that engine model, serial number, and emissions rating. The intervals cited here are maximums published on official engine-maker pages."
+          }
+        }
+      ]
+    }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        :root { --orange: #f97316; }
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-3">
+            <a href="../index.html" class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 bg-[#f97316] rounded flex items-center justify-center text-white font-bold text-2xl shrink-0">S</div>
+                <div class="text-2xl md:text-3xl font-semibold tracking-tight truncate">SwipeIron</div>
+            </a>
+            <div class="hidden md:flex items-center gap-4 lg:gap-6 text-sm md:text-base font-medium">
+                <a href="../index.html" class="hover:text-[#f97316]">Home</a>
+                <a href="../brands.html" class="hover:text-[#f97316]">Brands</a>
+                <a href="../construction.html" class="hover:text-[#f97316]">Construction</a>
+                <a href="../aerial.html" class="hover:text-[#f97316]">Aerial</a>
+                <a href="../materialhandling.html" class="hover:text-[#f97316]">Material Handling</a>
+                <a href="../compare.html" class="hover:text-[#f97316]">Compare</a>
+                <a href="../news.html" class="hover:text-[#f97316]">News</a>
+                <a href="../articles.html" class="text-[#f97316] font-semibold">Articles</a>
+            </div>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                    class="md:hidden w-10 h-10 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 hover:text-white"
+                    aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden border-t border-slate-800 bg-slate-900">
+            <div class="px-4 py-3 flex flex-col gap-1 text-sm font-medium">
+                <a href="../index.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Home</a>
+                <a href="../brands.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Brands</a>
+                <a href="../construction.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Construction</a>
+                <a href="../aerial.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Aerial</a>
+                <a href="../materialhandling.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Material Handling</a>
+                <a href="../compare.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Compare</a>
+                <a href="../news.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">News</a>
+                <a href="../articles.html" class="px-3 py-2 rounded-xl bg-slate-800 text-[#f97316]">Articles</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-3xl mx-auto px-4 md:px-6 py-10 w-full">
+        <p class="text-sm text-[#f97316] font-medium mb-3"><a href="../articles.html" class="hover:underline">Articles</a></p>
+        <p class="text-sm text-[#f97316] font-medium mb-2">Part 2 of 3</p>
+        <p class="text-sm text-slate-400 mb-6"><a href="who-makes-the-engine.html" class="text-[#f97316] hover:underline">Part 1: Who makes the engine</a> <span class="text-slate-600">·</span> <span class="text-slate-200">Part 2: Servicing shared engines</span> <span class="text-slate-600">·</span> <a href="shared-engine-parts-across-machine-brands.html" class="text-[#f97316] hover:underline">Part 3: Shared engine parts</a></p>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tight mb-4">Servicing Shared Engines in a Mixed Equipment Fleet</h1>
+        <p class="text-sm text-slate-400 mb-8">
+            <time datetime="2026-12-31">2026-12-31</time>
+            <span class="text-slate-600"> · </span>
+            guide
+            <span class="text-slate-600"> · </span>
+            SwipeIron Editorial Team
+        </p>
+
+        <div class="space-y-5 text-slate-300 leading-relaxed">
+            <p>A mixed fleet can still share engine work. Kubota engines appear on 338 models from 27 machine brands, Deutz on 226 models from 21 brands, Cummins on 169 models from 16 brands, and Yanmar on 105 models from 12 brands. A technician who already knows one of those families can often apply that knowledge under another machine badge.</p>
+        </div>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">Engine families that show up across many brands</h2>
+            <p>The Deutz TCD3.6, listed as TCD3.6 or TCD3.6L4, appears on 78 models across 14 machine brands. Deutz TD2.9 or TD2.9L4 appears on 26 models from seven brands. Deutz D2.9 or D2.9L4 appears on 29 aerial models from JLG and Genie.</p>
+            <p>Cummins QSB6.7 is listed on 41 material handling models from Hyster, Linde, Sany, and Yale. Cummins B4.5 is listed on 26 models from Mitsubishi, Dynapac, Case, and Hitachi. Cummins F3.8 is listed on 25 models from Dynapac, JLG, SkyTrak, and Bomag. Cummins QSB4.5 is listed on 23 models from Mitsubishi, Xtreme, Sany, Hyster, and JLG.</p>
+            <p>Kubota D1105 is listed on 24 models from six brands. Kubota WG3800 is listed on 23 LP forklifts from Heli, Hyster, Hyundai, and Yale. Kubota V3307-CR-T is listed on 21 construction models from Bomag, Wacker Neuson, and Ammann. Yanmar 4TNV98-family listings, including one Kato engine written as YDN-4TNV98C, appear on 26 models from Takeuchi, Hitachi, Case, John Deere, Kato, Dynapac, and Sany. Confirm the full Yanmar model on the engine plate.</p>
+            <p>The brand-by-brand model lists are in <a href="shared-engine-parts-across-machine-brands.html" class="text-[#f97316] hover:underline">Part 3</a>. The catalog overview is in <a href="who-makes-the-engine.html" class="text-[#f97316] hover:underline">Part 1</a>.</p>
+        </section>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">Why shared engines help a mixed fleet</h2>
+            <p>Engine service follows the engine. Oil, filters, belts, valve checks, and diagnostic steps are usually written for the engine model, not for the paint on the machine. A shop that already stocks filters and knows the fault codes for a Kubota D1105, a Deutz TCD 3.6, a Cummins F3.8, or a Yanmar 4TNV98 can often use that knowledge on the next machine that lists the same engine.</p>
+            <p>The machine still matters. Cooling packages, engine mounts, exhaust routing, aftertreatment placement, and machine controllers can differ even when the engine model matches. Hyster and Bomag, for example, split their confirmed models across more than one engine maker, so two machines from the same brand can still need different engine procedures. Read the engine plate, then use both the engine maker's information and the machine maker's manual.</p>
+            <p>Forty-three models in this catalog also list an alternate engine. Some JLG and SkyJack booms list a diesel as primary and a Kubota or Ford gas engine as the alternate. Confirm which engine is installed before scheduling service.</p>
+        </section>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">Official service networks and maintenance information</h2>
+            <p>Deutz publishes a <a href="https://www.deutz.com/en/parts-service/sales-and-service-network/dealer-search/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">dealer search</a> for local sales and service. The official TCD 3.6 L4 product page lists oil-change intervals of up to 500 hours and a maintenance-free valve train. The same page describes a DVERT oxidation catalyst for EU Stage IIIB and US EPA Tier 4, with a particulate filter available as an option, and says that with EU Stage V a particulate filter will be available for all engine types. The 2026 Deutz TCD 3.6 datasheet marks DOC/DPF and SCR as standard for US Tier 4 and EU Stage V. Because ratings differ, confirm the aftertreatment on the engine in the machine.</p>
+            <p>Kubota Engine America publishes a <a href="https://www.kubotaengine.com/find-sales-service/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">sales and service locator</a> for authorized engine service dealers and distributors. Kubota's serial-number guide says the serial number is stamped on the engine block, that a sticker on the valve cover also shows the model and serial number, and that the emissions label should not be used to identify the engine for parts. Kubota's 2026 engine selection guide lists aftertreatment as none for the D1105-E4 and a three-way catalyst for WG3800 spark-ignited models. The catalog records D1105 and WG3800 without the emissions suffix, so confirm the full engine model on the plate.</p>
+            <p>Cummins publishes a <a href="https://www.cummins.com/en-na/locations" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">sales and service location finder</a> and a <a href="https://www.cummins.com/en-na/sales-and-service" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">service page</a> for off-highway equipment and rental fleets, and points owners to QuickServe Online for manuals by engine serial number. Official product pages show that aftertreatment depends on family and rating: QSB6.7 Tier 4 Final uses cooled EGR with EcoFit SCR and a diesel oxidation catalyst; QSB4.5 Tier 4 Final uses DOC with SCR; B4.5 Stage V uses a Single Module with DPF, SCR, and urea dosing; F3.8 Tier 4 Final/Stage V uses DOC/SCR with no diesel particulate filter above 55 kW, and DOC-only aftertreatment with no SCR on lower-power ratings. The F3.8 page also lists fuel and oil filter change intervals of up to 1,000 hours. The catalog does not record which rating is installed.</p>
+            <p>Yanmar publishes a <a href="https://www.yanmar.com/global/dealerlocator/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">global dealer locator</a>, a <a href="https://yanmarengines.com/find-a-distributor-united-states/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">U.S. industrial engine distributor list</a>, and an <a href="https://www.yanmar.com/global/engine/support_system/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">industrial engine support page</a> for dealer search and manuals. Use the manual that matches the engine model and serial number. Follow the engine maker's manual for oil specification, filter intervals, and aftertreatment service.</p>
+        </section>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">Methods</h2>
+            <p>Engine counts come from the SwipeIron catalog. The 1,488 models counted here have a confirmed engine brand. Electric and manual models have no engine and are outside this count. Some engine-powered models are still unconfirmed and are also left out. Service links and maintenance facts come from the official pages in Sources.</p>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">FAQ</h2>
+            <div class="space-y-5">
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">If two machines share an engine family, can the same technician service both?</h3>
+                    <p class="text-slate-300 leading-relaxed">Often yes for engine work such as filters, belts, diagnostics, and scheduled engine maintenance, when the technician already knows that Deutz, Kubota, Cummins, or Yanmar family. Cooling, mounts, aftertreatment packaging, and machine controls can still differ by machine brand.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">Where can I find an authorized Deutz, Kubota, Cummins, or Yanmar service location?</h3>
+                    <p class="text-slate-300 leading-relaxed">Deutz publishes a dealer search on deutz.com. Kubota Engine America publishes a sales and service locator on kubotaengine.com. Cummins publishes a sales and service location finder on cummins.com. Yanmar publishes a global dealer locator and a U.S. industrial engine distributor list.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">Do all Deutz TCD 3.6 engines use the same aftertreatment?</h3>
+                    <p class="text-slate-300 leading-relaxed">Deutz's TCD 3.6 L4 product page describes a DVERT oxidation catalyst for EU Stage IIIB and US EPA Tier 4, with a particulate filter available as an option, and says a particulate filter will be available for all engine types with EU Stage V. The catalog does not record the emissions rating, so confirm the aftertreatment on the engine in the machine.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">What maintenance interval should I use?</h3>
+                    <p class="text-slate-300 leading-relaxed">Use the interval in the engine maker's manual for that engine model, serial number, and emissions rating. The intervals cited here are maximums published on official engine-maker pages.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Sources</h2>
+            <ul class="list-disc pl-5 space-y-2 text-slate-300">
+                <li><a href="https://swipeiron.com/aerial.html" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">SwipeIron aerial equipment catalog</a> (accessed December 31, 2026)</li>
+                <li><a href="https://swipeiron.com/construction.html" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">SwipeIron construction equipment catalog</a> (accessed December 31, 2026)</li>
+                <li><a href="https://swipeiron.com/materialhandling.html" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">SwipeIron material handling equipment catalog</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.deutz.com/en/parts-service/sales-and-service-network/dealer-search/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">DEUTZ dealer search</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.deutz.com/en/products/engine-finder/engine-detail/tcd-36-l4/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">DEUTZ TCD 3.6 L4 product page</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.deutz.com/fileadmin/contents/global/produkte/datasheets/en/ind/2026/DEUTZ_EN_ProductDatasheet_TD_TCD_3.6__1_.pdf" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">DEUTZ TCD 3.6 L4 product datasheet</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.kubotaengine.com/find-sales-service/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Kubota Engine America sales and service locator</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.kubotaengine.com/engines/serial-number-information/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Kubota engine serial number and model identification</a> (accessed December 31, 2026)</li>
+                <li><a href="https://kubotaengine.com/wp-content/uploads/2026/02/Kubota_Engine_Full-Line_Brochure.pdf" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Kubota industrial engine selection guide</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.cummins.com/en-na/locations" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Cummins sales and service locations</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.cummins.com/en-na/sales-and-service" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Cummins engine and generator service</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.cummins.com/en-na/engines/products/qsb67-tier-4-finalstage-iv" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Cummins QSB6.7 Tier 4 Final/Stage IV</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.cummins.com/en-na/engines/products/qsb45-tier-4-finalstage-iv" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Cummins QSB4.5 Tier 4 Final/Stage IV</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.cummins.com/en-na/engines/products/b45-stage-v" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Cummins B4.5 Stage V</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.cummins.com/en-na/engines/products/f38-tier-4-final-stage-v" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Cummins F3.8 Tier 4 Final/Stage V</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.yanmar.com/global/dealerlocator/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Yanmar global dealer locator</a> (accessed December 31, 2026)</li>
+                <li><a href="https://yanmarengines.com/find-a-distributor-united-states/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Yanmar U.S. industrial engine distributors</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.yanmar.com/global/engine/support_system/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Yanmar industrial engine service support</a> (accessed December 31, 2026)</li>
+            </ul>
+        </section>
+
+        <section class="mt-10 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+            <h2 class="text-xl font-semibold tracking-tight mb-3">Cite this article</h2>
+            <p class="text-slate-300 leading-relaxed">Source: Servicing Shared Engines in a Mixed Equipment Fleet, SwipeIron, https://swipeiron.com/articles/servicing-shared-engines-mixed-fleet.html</p>
+        </section>
+
+        <section class="mt-10 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+            <h2 class="text-xl font-semibold tracking-tight mb-3">Compare machines</h2>
+            <p class="text-slate-300 mb-4">Use the compare tool and category pages to review published specs side by side.</p>
+            <div class="flex flex-wrap gap-3 text-sm">
+                <a href="../compare.html" class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-orange-600 text-white font-medium">Compare equipment</a>
+                <a href="../aerial.html" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Aerial</a>
+                <a href="../construction.html" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Construction</a>
+                <a href="../materialhandling.html" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Material Handling</a>
+                <a href="../brands/genie/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Genie</a>
+                <a href="../brands/jlg/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">JLG</a>
+                <a href="../brands/caterpillar/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Caterpillar</a>
+                <a href="../brands/kubota/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Kubota</a>
+                <a href="../brands/hyster/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hyster</a>
+                <a href="../brands/bomag/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Bomag</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#f97316] rounded flex items-center justify-center text-white font-bold">S</div>
+                    <span class="font-semibold tracking-tight">SwipeIron</span>
+                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+                    <a href="../about.html" class="hover:text-[#f97316]">About Us</a>
+                    <a href="../contact.html" class="hover:text-[#f97316]">Contact</a>
+                    <a href="../terms.html" class="hover:text-[#f97316]">Terms of Service</a>
+                    <a href="../privacy.html" class="hover:text-[#f97316]">Privacy Policy</a>
+                    <a href="../sitemap.html" class="hover:text-[#f97316]">Sitemap</a>
+                </nav>
+            </div>
+            <p class="mt-6 text-xs text-slate-500">&copy; 2026 SwipeIron. Quote or share excerpts with credit and a link to SwipeIron.com. Full republication requires <a href="../contact.html" class="text-[#f97316] hover:underline">permission</a>.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            button.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+        }
+
+        document.querySelectorAll('.js-current-year').forEach(function (el) {
+            el.textContent = String(Math.max(2027, new Date().getFullYear()));
+        });
+    </script>
+</body>
+</html>

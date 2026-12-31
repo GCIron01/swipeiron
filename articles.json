@@ -1,5 +1,26 @@
 [
   {
+    "title": "Who Makes the Engine? Same Engines Across 1,488 Machines",
+    "slug": "who-makes-the-engine",
+    "date": "2026-12-31",
+    "type": "guide",
+    "summary": "Part 1 of 3. See which engine brands power 1,488 construction, aerial, and material handling models, which brands build or buy engines, and which fleets split suppliers."
+  },
+  {
+    "title": "Servicing Shared Engines in a Mixed Equipment Fleet",
+    "slug": "servicing-shared-engines-mixed-fleet",
+    "date": "2026-12-31",
+    "type": "guide",
+    "summary": "Part 2 of 3. See which Deutz, Kubota, Cummins, and Yanmar engine families appear across machine brands, and where to find official service and maintenance information."
+  },
+  {
+    "title": "Shared Engine Parts Across Different Machine Brands",
+    "slug": "shared-engine-parts-across-machine-brands",
+    "date": "2026-12-31",
+    "type": "guide",
+    "summary": "Part 3 of 3. See which machine brands and models share common engines, and how to identify engine service parts by engine model and serial number."
+  },
+  {
     "title": "JLG ES1930M vs Genie GS-1930 E-Drive: Scissor Lift Comparison",
     "slug": "jlg-es1930m-vs-genie-gs-1930-e-drive",
     "date": "2026-12-31",
