@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "date": "2026-12-22",
+    "brand": "Bobcat",
+    "headline": "Bobcat highlights new attachments and a redesigned trench roller",
+    "summary": "Bobcat reviewed the attachments and compact equipment it introduced or updated in 2026, including a High Dump Bucket for select compact track and skid-steer loaders. The company also expanded its 4-in-1 combination bucket lineup from five models to eight and redesigned its TR75 trench roller.",
+    "source": "https://www.bobcat.com/na/en/company/news-media/press-releases/2026-bobcat-attachment-implement-light-compaction-updates",
+    "tag": "launch"
+  },
+  {
+    "date": "2026-12-14",
+    "brand": "JLG",
+    "headline": "JLG introduces two compact crawler boom lifts for tree care",
+    "summary": "JLG introduced the X600AJ and X770AJ Arborist compact crawler boom lifts for the North American market, offering working heights of 66 ft and 83 ft respectively. Both have single-person platforms and will be built in limited production quantities.",
+    "source": "https://www.jlg.com/en/press-releases/new-jlg-arborist-compact-crawler-boom-lifts-for-tree-applications",
+    "tag": "launch"
+  },
+  {
+    "date": "2026-11-23",
+    "brand": "Genie",
+    "headline": "Terex agrees to sell its Genie aerial equipment business to Linamar",
+    "summary": "Terex agreed to sell its Aerials segment, including Genie, to Linamar for approximately $1.4 billion in cash, subject to customary adjustments. The sale includes the business's parts and service operations and is expected to close in 2027, subject to regulatory approvals and other closing conditions.",
+    "source": "https://www.prnewswire.com/news-releases/terex-announces-definitive-agreement-to-sell-its-aerials-segment-to-linamar-302948654.html",
+    "tag": "company"
+  },
+  {
+    "date": "2026-11-18",
+    "brand": "JLG",
+    "headline": "JLG adds collision avoidance to SkySense for select lifts",
+    "summary": "JLG introduced SkySense with Collision Avoidance for select ES scissor lifts and E vertical mast lifts in the U.S. and Canada. The system adds eight chassis sensors to four platform sensors and is offered on new machines and as aftermarket kits for specified models.",
+    "source": "https://www.jlg.com/en/press-releases/jlg-introduces-skysense-with-collision-avoidance",
+    "tag": "spec change"
+  }
+]
