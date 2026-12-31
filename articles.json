@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "title": "JLG ES1930M vs Genie GS-1930 E-Drive: Scissor Lift Comparison",
+    "slug": "jlg-es1930m-vs-genie-gs-1930-e-drive",
+    "date": "2026-12-31",
+    "type": "comparison",
+    "summary": "Compare the JLG ES1930M and Genie GS-1930 E-Drive on platform height, capacity, machine size, weight, and turning radius."
+  },
+  {
+    "title": "JLG ES2632 vs Genie GS-2632: 26-ft Scissor Lift Comparison",
+    "slug": "jlg-es2632-vs-genie-gs-2632",
+    "date": "2026-12-31",
+    "type": "comparison",
+    "summary": "Compare the JLG ES2632 and Genie GS-2632 on indoor and outdoor platform height, capacity, machine size, and weight."
+  },
+  {
+    "title": "Bobcat T770 vs Cat 299D3 Compact Track Loader Comparison",
+    "slug": "bobcat-t770-vs-cat-299d3",
+    "date": "2026-12-31",
+    "type": "comparison",
+    "summary": "Compare the Bobcat T770 and Cat 299D3 on rated operating capacity, horsepower, operating weight, lift height, and hydraulic flow."
+  }
+]
