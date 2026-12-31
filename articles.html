@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SwipeIron articles about aerial, construction, and material handling machines, including comparisons and spec guides.">
+    <title>Articles | SwipeIron</title>
+    <link rel="canonical" href="https://swipeiron.com/articles.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Articles | SwipeIron">
+    <meta property="og:description" content="SwipeIron articles about aerial, construction, and material handling machines, including comparisons and spec guides.">
+    <meta property="og:url" content="https://swipeiron.com/articles.html">
+    <meta property="og:site_name" content="SwipeIron">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        :root { --orange: #f97316; }
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 bg-[#f97316] rounded flex items-center justify-center text-white font-bold text-2xl shrink-0">S</div>
+                <div class="text-2xl md:text-3xl font-semibold tracking-tight truncate">SwipeIron</div>
+            </a>
+            <div class="hidden md:flex items-center gap-4 lg:gap-6 text-sm md:text-base font-medium">
+                <a href="index.html" class="hover:text-[#f97316]">Home</a>
+                <a href="brands.html" class="hover:text-[#f97316]">Brands</a>
+                <a href="construction.html" class="hover:text-[#f97316]">Construction</a>
+                <a href="aerial.html" class="hover:text-[#f97316]">Aerial</a>
+                <a href="materialhandling.html" class="hover:text-[#f97316]">Material Handling</a>
+                <a href="compare.html" class="hover:text-[#f97316]">Compare</a>
+                <a href="news.html" class="hover:text-[#f97316]">News</a>
+                <a href="articles.html" class="text-[#f97316] font-semibold">Articles</a>
+            </div>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                    class="md:hidden w-10 h-10 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 hover:text-white"
+                    aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden border-t border-slate-800 bg-slate-900">
+            <div class="px-4 py-3 flex flex-col gap-1 text-sm font-medium">
+                <a href="index.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Home</a>
+                <a href="brands.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Brands</a>
+                <a href="construction.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Construction</a>
+                <a href="aerial.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Aerial</a>
+                <a href="materialhandling.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Material Handling</a>
+                <a href="compare.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Compare</a>
+                <a href="news.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">News</a>
+                <a href="articles.html" class="px-3 py-2 rounded-xl bg-slate-800 text-[#f97316]">Articles</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-7xl mx-auto px-4 md:px-6 py-10 w-full">
+        <p class="text-sm text-[#f97316] font-medium mb-3">Machine guides</p>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tight mb-3">Articles</h1>
+        <p class="text-slate-400 mb-8 max-w-3xl">Comparisons and guides about aerial, construction, and material handling machines.</p>
+
+        <div id="articles-status" class="bg-slate-900 border border-slate-800 rounded-3xl p-10 text-center">
+            <p class="text-2xl font-semibold tracking-tight">Articles coming soon</p>
+            <p class="text-slate-400 mt-3">Machine articles will appear here when they are published.</p>
+        </div>
+
+        <div id="articles-list" class="hidden grid md:grid-cols-2 gap-4"></div>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#f97316] rounded flex items-center justify-center text-white font-bold">S</div>
+                    <span class="font-semibold tracking-tight">SwipeIron</span>
+                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+                    <a href="about.html" class="hover:text-[#f97316]">About Us</a>
+                    <a href="contact.html" class="hover:text-[#f97316]">Contact</a>
+                    <a href="terms.html" class="hover:text-[#f97316]">Terms of Service</a>
+                    <a href="privacy.html" class="hover:text-[#f97316]">Privacy Policy</a>
+                    <a href="sitemap.html" class="hover:text-[#f97316]">Sitemap</a>
+                </nav>
+            </div>
+            <p class="mt-6 text-xs text-slate-500">&copy; <span class="js-current-year">2027</span> SwipeIron. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            button.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatDate(value) {
+            const date = new Date(value + 'T00:00:00');
+            if (Number.isNaN(date.getTime())) return escapeHtml(value);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function articleHref(slug) {
+            const clean = String(slug || '').replace(/^\/+/, '').replace(/\.html$/i, '');
+            return 'articles/' + encodeURIComponent(clean) + '.html';
+        }
+
+        async function loadArticles() {
+            const status = document.getElementById('articles-status');
+            const list = document.getElementById('articles-list');
+            let items = [];
+            try {
+                const response = await fetch('articles.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error('Could not load articles');
+                const data = await response.json();
+                items = Array.isArray(data) ? data.slice() : [];
+                items.sort(function (a, b) {
+                    return String(b.date || '').localeCompare(String(a.date || ''));
+                });
+            } catch (error) {
+                return;
+            }
+
+            if (!items.length) return;
+
+            status.classList.add('hidden');
+            list.classList.remove('hidden');
+            list.innerHTML = items.map(function (item) {
+                const href = articleHref(item.slug);
+                return `
+                    <article class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                        <div class="flex flex-wrap items-center gap-2 text-sm text-slate-400 mb-3">
+                            <time datetime="${escapeHtml(item.date || '')}">${formatDate(item.date || '')}</time>
+                            ${item.type ? `<span class="text-slate-600">·</span><span>${escapeHtml(item.type)}</span>` : ''}
+                        </div>
+                        <h2 class="text-xl font-semibold tracking-tight mb-2">
+                            <a href="${escapeHtml(href)}" class="hover:text-[#f97316]">${escapeHtml(item.title || '')}</a>
+                        </h2>
+                        <p class="text-slate-300 leading-relaxed">${escapeHtml(item.summary || '')}</p>
+                        <p class="mt-4"><a href="${escapeHtml(href)}" class="text-[#f97316] hover:underline">Read article</a></p>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.js-current-year').forEach(function (el) {
+            el.textContent = String(Math.max(2027, new Date().getFullYear()));
+        });
+
+        loadArticles();
+    </script>
+</body>
+</html>
