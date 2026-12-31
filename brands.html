@@ -14,6 +14,7 @@
         .bg-warm-orange { background-color: #f97316; }
         .equipment-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .equipment-card:hover { transform: translateY(-4px); }
+        #brand-page-strip a[hidden] { display: none !important; }
         .dimensions-info { position: relative; display: inline-flex; align-items: center; }
         .dimensions-info-btn {
             display: inline-flex; align-items: center; justify-content: center;
@@ -67,48 +68,70 @@
 
     <div class="max-w-7xl mx-auto px-6 py-12">
         <div class="mb-8">
-            <p class="text-sm text-slate-400 mb-2">Brand pages</p>
-            <div class="flex flex-wrap gap-2 text-sm">
-                <a href="brands/ammann/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Ammann</a>
-                <a href="brands/bobcat/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Bobcat</a>
-                <a href="brands/bomag/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Bomag</a>
-                <a href="brands/case/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Case</a>
-                <a href="brands/caterpillar/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Caterpillar</a>
-                <a href="brands/clark/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Clark</a>
-                <a href="brands/develon/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Develon</a>
-                <a href="brands/dynapac/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Dynapac</a>
-                <a href="brands/genie/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Genie</a>
-                <a href="brands/haulotte/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Haulotte</a>
-                <a href="brands/heli/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Heli</a>
-                <a href="brands/hitachi/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hitachi</a>
-                <a href="brands/hyster/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hyster</a>
-                <a href="brands/hyundai/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hyundai</a>
-                <a href="brands/jcb/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">JCB</a>
-                <a href="brands/jlg/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">JLG</a>
-                <a href="brands/john-deere/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">John Deere</a>
-                <a href="brands/kato/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Kato</a>
-                <a href="brands/komatsu/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Komatsu</a>
-                <a href="brands/kubota/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Kubota</a>
-                <a href="brands/lgmg/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">LGMG</a>
-                <a href="brands/linde/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Linde</a>
-                <a href="brands/magni/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Magni</a>
-                <a href="brands/manitou/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Manitou</a>
-                <a href="brands/mec/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">MEC</a>
-                <a href="brands/merlo/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Merlo</a>
-                <a href="brands/mitsubishi/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Mitsubishi</a>
-                <a href="brands/niftylift/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Niftylift</a>
-                <a href="brands/raymond/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Raymond</a>
-                <a href="brands/sany/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Sany</a>
-                <a href="brands/skyjack/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">SkyJack</a>
-                <a href="brands/skytrak/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">SkyTrak</a>
-                <a href="brands/takeuchi/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Takeuchi</a>
-                <a href="brands/toyota/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Toyota</a>
-                <a href="brands/volvo/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Volvo</a>
-                <a href="brands/wacker-neuson/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Wacker Neuson</a>
-                <a href="brands/xtreme/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Xtreme</a>
-                <a href="brands/yale/" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Yale</a>
+            <p id="brand-page-strip-label" class="text-sm text-slate-400 mb-2">Brand pages</p>
+            <div id="brand-page-strip" class="flex flex-wrap gap-2 text-sm">
+                <a href="brands/ammann/" data-brand="Ammann" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Ammann</a>
+                <a href="brands/bobcat/" data-brand="Bobcat" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Bobcat</a>
+                <a href="brands/bomag/" data-brand="Bomag" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Bomag</a>
+                <a href="brands/case/" data-brand="Case" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Case</a>
+                <a href="brands/caterpillar/" data-brand="Caterpillar" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Caterpillar</a>
+                <a href="brands/clark/" data-brand="Clark" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Clark</a>
+                <a href="brands/develon/" data-brand="Develon" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Develon</a>
+                <a href="brands/dynapac/" data-brand="Dynapac" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Dynapac</a>
+                <a href="brands/genie/" data-brand="Genie" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Genie</a>
+                <a href="brands/haulotte/" data-brand="Haulotte" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Haulotte</a>
+                <a href="brands/heli/" data-brand="Heli" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Heli</a>
+                <a href="brands/hitachi/" data-brand="Hitachi" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hitachi</a>
+                <a href="brands/hyster/" data-brand="Hyster" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hyster</a>
+                <a href="brands/hyundai/" data-brand="Hyundai" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hyundai</a>
+                <a href="brands/jcb/" data-brand="JCB" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">JCB</a>
+                <a href="brands/jlg/" data-brand="JLG" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">JLG</a>
+                <a href="brands/john-deere/" data-brand="John Deere" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">John Deere</a>
+                <a href="brands/kato/" data-brand="Kato" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Kato</a>
+                <a href="brands/komatsu/" data-brand="Komatsu" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Komatsu</a>
+                <a href="brands/kubota/" data-brand="Kubota" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Kubota</a>
+                <a href="brands/lgmg/" data-brand="LGMG" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">LGMG</a>
+                <a href="brands/linde/" data-brand="Linde" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Linde</a>
+                <a href="brands/magni/" data-brand="Magni" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Magni</a>
+                <a href="brands/manitou/" data-brand="Manitou" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Manitou</a>
+                <a href="brands/mec/" data-brand="MEC" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">MEC</a>
+                <a href="brands/merlo/" data-brand="Merlo" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Merlo</a>
+                <a href="brands/mitsubishi/" data-brand="Mitsubishi" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Mitsubishi</a>
+                <a href="brands/niftylift/" data-brand="Niftylift" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Niftylift</a>
+                <a href="brands/raymond/" data-brand="Raymond" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Raymond</a>
+                <a href="brands/sany/" data-brand="Sany" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Sany</a>
+                <a href="brands/skyjack/" data-brand="SkyJack" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">SkyJack</a>
+                <a href="brands/skytrak/" data-brand="SkyTrak" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">SkyTrak</a>
+                <a href="brands/takeuchi/" data-brand="Takeuchi" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Takeuchi</a>
+                <a href="brands/toyota/" data-brand="Toyota" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Toyota</a>
+                <a href="brands/volvo/" data-brand="Volvo" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Volvo</a>
+                <a href="brands/wacker-neuson/" data-brand="Wacker Neuson" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Wacker Neuson</a>
+                <a href="brands/xtreme/" data-brand="Xtreme" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Xtreme</a>
+                <a href="brands/yale/" data-brand="Yale" class="px-3 py-1 rounded-full border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Yale</a>
             </div>
         </div>
+        <script>
+            (function () {
+                var labels = {
+                    aerial: 'Aerial brand pages',
+                    construction: 'Construction brand pages',
+                    'material-handling': 'Material Handling brand pages'
+                };
+                var brandsByCategory = {
+                    aerial: ['Genie', 'Haulotte', 'JCB', 'JLG', 'LGMG', 'MEC', 'Niftylift', 'SkyJack'],
+                    construction: ['Ammann', 'Bobcat', 'Bomag', 'Case', 'Caterpillar', 'Develon', 'Dynapac', 'Hitachi', 'JCB', 'John Deere', 'Kato', 'Komatsu', 'Kubota', 'Sany', 'Takeuchi', 'Volvo', 'Wacker Neuson'],
+                    'material-handling': ['Bobcat', 'Caterpillar', 'Clark', 'Genie', 'Heli', 'Hyster', 'Hyundai', 'JCB', 'JLG', 'Komatsu', 'LGMG', 'Linde', 'Magni', 'Manitou', 'Merlo', 'Mitsubishi', 'Raymond', 'Sany', 'SkyJack', 'SkyTrak', 'Toyota', 'Xtreme', 'Yale']
+                };
+                var category = new URLSearchParams(window.location.search).get('category');
+                var allowed = brandsByCategory[category];
+                var label = document.getElementById('brand-page-strip-label');
+                if (label && labels[category]) label.textContent = labels[category];
+                if (!allowed) return;
+                document.querySelectorAll('#brand-page-strip a').forEach(function (link) {
+                    link.hidden = allowed.indexOf(link.getAttribute('data-brand')) === -1;
+                });
+            })();
+        </script>
         <div id="page-content">
             <div class="text-slate-400">Loading brands...</div>
         </div>
@@ -330,6 +353,32 @@
             const filter = getCategoryFilter();
             if (!filter) return equipmentDatabase;
             return equipmentDatabase.filter(filter.matches);
+        }
+
+        function updateBrandPageStrip(models) {
+            const category = new URLSearchParams(window.location.search).get('category');
+            const labels = {
+                aerial: 'Aerial brand pages',
+                construction: 'Construction brand pages',
+                'material-handling': 'Material Handling brand pages'
+            };
+            const label = document.getElementById('brand-page-strip-label');
+            const strip = document.getElementById('brand-page-strip');
+            if (!strip) return;
+
+            const filter = getCategoryFilter();
+            if (label) label.textContent = filter && labels[category] ? labels[category] : 'Brand pages';
+
+            const visibleBrands = new Set();
+            (models || []).forEach(function (model) {
+                if (!model.brand) return;
+                if (!filter || filter.matches(model)) visibleBrands.add(model.brand);
+            });
+
+            strip.querySelectorAll('a').forEach(function (link) {
+                const brand = link.getAttribute('data-brand') || link.textContent.trim();
+                link.hidden = filter ? !visibleBrands.has(brand) : false;
+            });
         }
 
         async function loadAllModels() {
@@ -1412,6 +1461,7 @@
             const container = document.getElementById('page-content');
             try {
                 equipmentDatabase = await loadAllModels();
+                updateBrandPageStrip(equipmentDatabase);
                 renderBrands();
             } catch (err) {
                 container.innerHTML = `<div class="text-red-400">Failed to load brands.</div>`;
