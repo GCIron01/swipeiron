@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="See which machine brands and models share Deutz, Cummins, Kubota, and Yanmar engines, and how to identify engine service parts by engine model and serial number.">
+    <title>Shared Engine Parts Across Different Machine Brands | SwipeIron</title>
+    <link rel="canonical" href="https://swipeiron.com/articles/shared-engine-parts-across-machine-brands.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Shared Engine Parts Across Different Machine Brands | SwipeIron">
+    <meta property="og:description" content="See which machine brands and models share Deutz, Cummins, Kubota, and Yanmar engines, and how to identify engine service parts by engine model and serial number.">
+    <meta property="og:url" content="https://swipeiron.com/articles/shared-engine-parts-across-machine-brands.html">
+    <meta property="og:site_name" content="SwipeIron">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Shared Engine Parts Across Different Machine Brands | SwipeIron">
+    <meta name="twitter:description" content="See which machine brands and models share Deutz, Cummins, Kubota, and Yanmar engines, and how to identify engine service parts by engine model and serial number.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Shared Engine Parts Across Different Machine Brands",
+      "description": "See which machine brands and models share Deutz, Cummins, Kubota, and Yanmar engines, and how to identify engine service parts by engine model and serial number.",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "author": {
+        "@type": "Organization",
+        "name": "SwipeIron"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "SwipeIron",
+        "url": "https://swipeiron.com/"
+      },
+      "mainEntityOfPage": "https://swipeiron.com/articles/shared-engine-parts-across-machine-brands.html"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which machine brands use the Deutz TCD3.6 in this catalog?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Deutz TCD3.6, listed as TCD3.6 or TCD3.6L4, appears on 78 models from Magni, Bomag, Case, Genie, JLG, Sany, Manitou, Ammann, Merlo, SkyJack, Hitachi, Takeuchi, Volvo, and Wacker Neuson."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I order a filter by the engine maker's part number?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Engine service parts such as filters, belts, gaskets, and sensors are usually identified by the engine maker's part number and can often be sourced across machine brands when the engine model and serial number match. Cross-check the machine maker's parts manual for machine-specific parts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should I record before ordering engine parts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Record the engine maker, the full engine model, and the engine serial number from the engine plate. Kubota's serial-number guide says the emissions label should not be used to identify the engine for parts. Then cross-check the machine maker's parts manual for the machine model and serial number."
+          }
+        }
+      ]
+    }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        :root { --orange: #f97316; }
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-3">
+            <a href="../index.html" class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 bg-[#f97316] rounded flex items-center justify-center text-white font-bold text-2xl shrink-0">S</div>
+                <div class="text-2xl md:text-3xl font-semibold tracking-tight truncate">SwipeIron</div>
+            </a>
+            <div class="hidden md:flex items-center gap-4 lg:gap-6 text-sm md:text-base font-medium">
+                <a href="../index.html" class="hover:text-[#f97316]">Home</a>
+                <a href="../brands.html" class="hover:text-[#f97316]">Brands</a>
+                <a href="../construction.html" class="hover:text-[#f97316]">Construction</a>
+                <a href="../aerial.html" class="hover:text-[#f97316]">Aerial</a>
+                <a href="../materialhandling.html" class="hover:text-[#f97316]">Material Handling</a>
+                <a href="../compare.html" class="hover:text-[#f97316]">Compare</a>
+                <a href="../news.html" class="hover:text-[#f97316]">News</a>
+                <a href="../articles.html" class="text-[#f97316] font-semibold">Articles</a>
+            </div>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                    class="md:hidden w-10 h-10 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 hover:text-white"
+                    aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden border-t border-slate-800 bg-slate-900">
+            <div class="px-4 py-3 flex flex-col gap-1 text-sm font-medium">
+                <a href="../index.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Home</a>
+                <a href="../brands.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Brands</a>
+                <a href="../construction.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Construction</a>
+                <a href="../aerial.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Aerial</a>
+                <a href="../materialhandling.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Material Handling</a>
+                <a href="../compare.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">Compare</a>
+                <a href="../news.html" class="px-3 py-2 rounded-xl hover:bg-slate-800 hover:text-[#f97316]">News</a>
+                <a href="../articles.html" class="px-3 py-2 rounded-xl bg-slate-800 text-[#f97316]">Articles</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-3xl mx-auto px-4 md:px-6 py-10 w-full">
+        <p class="text-sm text-[#f97316] font-medium mb-3"><a href="../articles.html" class="hover:underline">Articles</a></p>
+        <p class="text-sm text-[#f97316] font-medium mb-2">Part 3 of 3</p>
+        <p class="text-sm text-slate-400 mb-6"><a href="who-makes-the-engine.html" class="text-[#f97316] hover:underline">Part 1: Who makes the engine</a> <span class="text-slate-600">·</span> <a href="servicing-shared-engines-mixed-fleet.html" class="text-[#f97316] hover:underline">Part 2: Servicing shared engines</a> <span class="text-slate-600">·</span> <span class="text-slate-200">Part 3: Shared engine parts</span></p>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tight mb-4">Shared Engine Parts Across Different Machine Brands</h1>
+        <p class="text-sm text-slate-400 mb-8">
+            <time datetime="2026-12-31">2026-12-31</time>
+            <span class="text-slate-600"> · </span>
+            guide
+            <span class="text-slate-600"> · </span>
+            SwipeIron Editorial Team
+        </p>
+
+        <div class="space-y-5 text-slate-300 leading-relaxed">
+            <p>When the same engine model appears under more than one machine brand, filters, belts, gaskets, and sensors are usually listed by the engine maker's part number. The tables below show which catalog models share the most common named engines.</p>
+        </div>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">How engine service parts are identified</h2>
+            <p>Engine service parts such as filters, belts, gaskets, and sensors are usually identified by the engine maker's part number. When two machines list the same engine model, those parts can often be sourced across machine brands. The machine maker may also list the same part under its own number.</p>
+            <p>Cooling packages, mounts, exhaust, aftertreatment brackets, and wiring often follow the machine design. Of the 1,488 catalog models with a confirmed engine brand, 1,295 also list an engine model. The tables use those named listings. Another 193 models list an engine brand and leave the engine model blank.</p>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Deutz TCD3.6</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed as TCD3.6 or TCD3.6L4 on 78 models from 14 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Magni (19)</td>
+                            <td class="p-4">HTH 22.31, HTH 26.31, RTH 11.57, RTH 11.67, RTH 11.75, RTH 11.81, RTH 13.85, TH 10.50, TH 10.50 P, TH 10.62, TH 10.62 P, TH 11.25 P, TH 12.50 P, TH 12.62, TH 12.62 P, TH 12.80, TH 13.64, TH 9.50 S, TH 9.62 S</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Bomag (18)</td>
+                            <td class="p-4">BW161AC-5, BW161AD-5, BW161AD-5AM, BW161ADO-5, BW174ACP-5, BW174ACP-5AM, BW174AP-5, BW174AP-5AM, BW174APO-5, BW190AD-5, BW190ADO-5, BW211D-5PL, BW211DH-5PL, BW211PD-5PL, BW211PDH-5PL, BW213D-5, BW213D-5PL, BW28RH</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Case (7)</td>
+                            <td class="p-4">DV209CD, DV209D, DV210CD, DV210D, PT240D, SV211E, SV213E</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Genie (6)</td>
+                            <td class="p-4">GTH-1044, GTH-1056, GTH-1244, GTH-1256, GTH-1544, GTH-844</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">JLG (5)</td>
+                            <td class="p-4">1250AJP, 1500AJP, 1850SJ, 1644, 1732</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Sany (5)</td>
+                            <td class="p-4">BHL95, SLB95, STH1056A, STH1256A, STH844A</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Manitou (4)</td>
+                            <td class="p-4">MT 1135 H, MT 1440, MT 1840, MT 735</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Ammann (3)</td>
+                            <td class="p-4">ARP95, ARP95C, ART240</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Merlo (3)</td>
+                            <td class="p-4">TF30.9, TF33.7, TF35.7</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">SkyJack (3)</td>
+                            <td class="p-4">SJ1044 TH, SJ1056 TH, SJ1256 THS</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hitachi (2)</td>
+                            <td class="p-4">ZW100-7, ZW120-7</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Takeuchi (1)</td>
+                            <td class="p-4">TB395W</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Volvo (1)</td>
+                            <td class="p-4">PTR240</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Wacker Neuson (1)</td>
+                            <td class="p-4">WL95</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Cummins QSB6.7</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 41 material handling models from 4 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hyster (26)</td>
+                            <td class="p-4">H210XD48, H230XD48, H250XD48, H280XD48, H300XD, H300XDS, H330XD, H330XD48, H330XDS, H360XD, H360XD36, H360XD48, H360XDS36, H360XDS48, H400XD, H400XD36, H400XDS36, H450XD36, H450XDS36, H550XD36, H550XD48, H620XD48, H650XD36, H650XD48, H700XD36, H700XD48</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Linde (6)</td>
+                            <td class="p-4">H100, H120, H140, H150, H160, H180</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Sany (6)</td>
+                            <td class="p-4">SCP140A-6, SCP160A-6, SCP160V4, SCP250H4, SCP300H4, SCP320H4</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Yale (3)</td>
+                            <td class="p-4">GDP300EF, GDP330EF, GDP360EF</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Cummins B4.5</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 26 models from 4 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Mitsubishi (12)</td>
+                            <td class="p-4">FD100L12P, FD100L6P, FD120L12P, FD120L6P, FD127L6P, FD140L6P, FD150L12P, FD150L6P, FD160L12P, FD160L6P, FD160L9P, FD180L6P</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Dynapac (7)</td>
+                            <td class="p-4">CA4600D, CA4600PD, CA5000D, CA5000PD, CA5500PD, CA6500D, CA6500PD</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Case (4)</td>
+                            <td class="p-4">WX140E, WX155E SR, WX160E, WX175E SR</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hitachi (3)</td>
+                            <td class="p-4">ZW140-7, ZW160-7, ZW160PL-7</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Cummins F3.8</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 25 models from 4 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Dynapac (15)</td>
+                            <td class="p-4">CA2500D, CA2500D HC, CA2500PD, CA30PD Rhino, CA3500D, CA3500PD, CA3500PD HC, CA35D Rhino, CC4000 VI, CC5200 VI, CC6200 VI, CC7000 VI, CO4000 VI, CO4200 VI, CP28</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">JLG (5)</td>
+                            <td class="p-4">1043, 1055, 1255, 742, 943</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">SkyTrak (3)</td>
+                            <td class="p-4">10042, 10054, 12054</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Bomag (2)</td>
+                            <td class="p-4">BW211D-5SL, BW213D-5SL</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Kubota D1105</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 24 models from 6 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Genie (9)</td>
+                            <td class="p-4">GS-2669 RT, GS-3369 RT, GS-4069 RT, S-60 FE, S-60 J, S-85 XC FE, Z-34/22 IC, Z-45 FE, Z-60 FE</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Ammann (5)</td>
+                            <td class="p-4">ARR1575-2, ARX12-2, ARX16-2, ARX16-2C, ARX20-2</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">MEC (5)</td>
+                            <td class="p-4">2684RT, 3084RT, 3369RT, 34-J, 4069RT</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">LGMG (3)</td>
+                            <td class="p-4">SR2669D, SR3369D, SR4069D</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Bobcat (1)</td>
+                            <td class="p-4">TR75</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">SkyJack (1)</td>
+                            <td class="p-4">SJ6940 RT</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Kubota WG3800</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 23 LP forklifts from 4 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Heli (10)</td>
+                            <td class="p-4">CPYD40, CPYD40C, CPYD50, CPYD50-06, CPYD50C, CPYD55C, CPYD60, CPYD60C, CPYD70, CPYD70C</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hyster (9)</td>
+                            <td class="p-4">H100FT, H110FT, H120FT, H80FT, H90FT, S100FT, S120FT, S120FTS, S80FT</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hyundai (3)</td>
+                            <td class="p-4">35LC-9, 45LC-9, 55LC-9</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Yale (1)</td>
+                            <td class="p-4">GC080VX</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Cummins QSB4.5</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 23 models from 5 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Mitsubishi (12)</td>
+                            <td class="p-4">FD100L12PM, FD100L6PM, FD120L12PM, FD120L6PM, FD127L6PM, FD140L6PM, FD150L12PM, FD150L6PM, FD160L12PM, FD160L6PM, FD160L9PM, FD180L6PM</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Xtreme (4)</td>
+                            <td class="p-4">XR1585-C, XR2450-D, XR3034-D, XR4030</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Sany (3)</td>
+                            <td class="p-4">SSR212, SCP100A, SCP130A</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hyster (2)</td>
+                            <td class="p-4">H190XD, H210XD</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">JLG (2)</td>
+                            <td class="p-4">1075, 2733</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Deutz TD2.9 family</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed as TD2.9 or TD2.9L4 on 26 models from 7 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Genie (9)</td>
+                            <td class="p-4">S-85 HF, S-85 XC, SX-125 XC, SX-135 XC, SX-150, SX-180, Z-62/40 TraX, Z-80/60, ZX-135/70</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">JLG (6)</td>
+                            <td class="p-4">1200SJP, 1350SJP, 1500SJ, 660SJC, 800AJ, 800AJ HC3</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">SkyJack (5)</td>
+                            <td class="p-4">SJ61 T+, SJ66 T+, SJ82 T, SJ85 AJ, SJ86 T</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Magni (2)</td>
+                            <td class="p-4">TH 6.19, TH 7.29</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Wacker Neuson (2)</td>
+                            <td class="p-4">WL34, WL38</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">LGMG (1)</td>
+                            <td class="p-4">T85J-H</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Sany (1)</td>
+                            <td class="p-4">STH634A</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Kubota V3307-CR-T</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 21 models from 3 brands.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Bomag (14)</td>
+                            <td class="p-4">BW11RH-5, BW141AD-5, BW145D-5PL, BW145DH-5PL, BW145PDH-5PL, BW151AC-5, BW151AD-5, BW151AD-5AM, BW154AD-5, BW177BVC-5PL, BW177BVO-5PL, BW177D-5PL, BW177DH-5PL, BW177PDH-5PL</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Wacker Neuson (4)</td>
+                            <td class="p-4">RC50, RC50p, RC70, RC70p</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Ammann (3)</td>
+                            <td class="p-4">ARP75, ARP75C, ARS70</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Yanmar 4TNV98 family</h2>
+            <p class="text-slate-300 leading-relaxed mb-4">Listed on 26 models from 7 brands, including Kato HD308US-7 with engine model YDN-4TNV98C.</p>
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Machine brand</th>
+                            <th class="text-left p-4 font-medium">Models</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Takeuchi (7)</td>
+                            <td class="p-4">TB2150, TB2150R, TB257FR, TB260, TB280FR, TB290, TB370</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Hitachi (6)</td>
+                            <td class="p-4">ZX60USB-5N, ZX65USB-5A, ZX75US-5N, ZX75US-7, ZX85USB-5N, ZX85USB-7</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Case (3)</td>
+                            <td class="p-4">CX57C, CX85E, CX90E</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">John Deere (3)</td>
+                            <td class="p-4">60 P-Tier, 75 P-Tier, 85 P-Tier</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Kato (3)</td>
+                            <td class="p-4">HD308US-7, HD55N4, HD85V5</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Dynapac (2)</td>
+                            <td class="p-4">CA1300D, CA1300PD</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 align-top whitespace-nowrap">Sany (2)</td>
+                            <td class="p-4">SSR80, ST230V</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">Tips before you order</h2>
+            <p>Find the engine serial and model plate. Kubota's official serial-number guide says the serial number is stamped on the engine block, that a sticker on the valve cover also shows the model and serial number, and that the emissions label should not be used to identify the engine for parts. Record the engine maker, full model, and serial number before you search.</p>
+            <p>Cross-check the machine maker's parts manual for the machine model and serial number. If the catalog lists an alternate engine, confirm which engine is installed. Forty-three models in this catalog list an alternate. Match the serial number, because one engine family can ship with different ratings, filters, or hardware. See <a href="who-makes-the-engine.html" class="text-[#f97316] hover:underline">Part 1</a> and <a href="servicing-shared-engines-mixed-fleet.html" class="text-[#f97316] hover:underline">Part 2</a>.</p>
+            <p>GCIron lists OEM equipment and engine parts at <a href="https://www.gciron.com/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">gciron.com</a>.</p>
+        </section>
+
+        <section class="mt-10 space-y-5 text-slate-300 leading-relaxed">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-100">Methods</h2>
+            <p>The model lists come from the SwipeIron catalog. The 1,488 models counted in this series have a confirmed engine brand. Electric and manual models have no engine and are outside this count. Some engine-powered models are still unconfirmed and are also left out.</p>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">FAQ</h2>
+            <div class="space-y-5">
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">Which machine brands use the Deutz TCD3.6 in this catalog?</h3>
+                    <p class="text-slate-300 leading-relaxed">The Deutz TCD3.6, listed as TCD3.6 or TCD3.6L4, appears on 78 models from Magni, Bomag, Case, Genie, JLG, Sany, Manitou, Ammann, Merlo, SkyJack, Hitachi, Takeuchi, Volvo, and Wacker Neuson.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">Can I order a filter by the engine maker's part number?</h3>
+                    <p class="text-slate-300 leading-relaxed">Engine service parts such as filters, belts, gaskets, and sensors are usually identified by the engine maker's part number and can often be sourced across machine brands when the engine model and serial number match. Cross-check the machine maker's parts manual for machine-specific parts.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-100 mb-2">What should I record before ordering engine parts?</h3>
+                    <p class="text-slate-300 leading-relaxed">Record the engine maker, the full engine model, and the engine serial number from the engine plate. Kubota's serial-number guide says the emissions label should not be used to identify the engine for parts. Then cross-check the machine maker's parts manual for the machine model and serial number.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-2xl font-semibold tracking-tight mb-4">Sources</h2>
+            <ul class="list-disc pl-5 space-y-2 text-slate-300">
+                <li><a href="https://swipeiron.com/aerial.html" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">SwipeIron aerial equipment catalog</a> (accessed December 31, 2026)</li>
+                <li><a href="https://swipeiron.com/construction.html" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">SwipeIron construction equipment catalog</a> (accessed December 31, 2026)</li>
+                <li><a href="https://swipeiron.com/materialhandling.html" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">SwipeIron material handling equipment catalog</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.kubotaengine.com/engines/serial-number-information/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">Kubota engine serial number and model identification</a> (accessed December 31, 2026)</li>
+                <li><a href="https://www.gciron.com/" class="text-[#f97316] hover:underline" target="_blank" rel="noopener noreferrer">GCIron OEM equipment and engine parts</a> (accessed December 31, 2026)</li>
+            </ul>
+        </section>
+
+        <section class="mt-10 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+            <h2 class="text-xl font-semibold tracking-tight mb-3">Cite this article</h2>
+            <p class="text-slate-300 leading-relaxed">Source: Shared Engine Parts Across Different Machine Brands, SwipeIron, https://swipeiron.com/articles/shared-engine-parts-across-machine-brands.html</p>
+        </section>
+
+        <section class="mt-10 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+            <h2 class="text-xl font-semibold tracking-tight mb-3">Compare machines</h2>
+            <p class="text-slate-300 mb-4">Use the compare tool and category pages to review published specs side by side.</p>
+            <div class="flex flex-wrap gap-3 text-sm">
+                <a href="../compare.html" class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-orange-600 text-white font-medium">Compare equipment</a>
+                <a href="../aerial.html" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Aerial</a>
+                <a href="../construction.html" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Construction</a>
+                <a href="../materialhandling.html" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Material Handling</a>
+                <a href="../brands/genie/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Genie</a>
+                <a href="../brands/jlg/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">JLG</a>
+                <a href="../brands/caterpillar/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Caterpillar</a>
+                <a href="../brands/kubota/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Kubota</a>
+                <a href="../brands/hyster/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Hyster</a>
+                <a href="../brands/bomag/" class="px-4 py-2 rounded-xl border border-slate-700 hover:border-orange-500/40 hover:text-[#f97316]">Bomag</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#f97316] rounded flex items-center justify-center text-white font-bold">S</div>
+                    <span class="font-semibold tracking-tight">SwipeIron</span>
+                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+                    <a href="../about.html" class="hover:text-[#f97316]">About Us</a>
+                    <a href="../contact.html" class="hover:text-[#f97316]">Contact</a>
+                    <a href="../terms.html" class="hover:text-[#f97316]">Terms of Service</a>
+                    <a href="../privacy.html" class="hover:text-[#f97316]">Privacy Policy</a>
+                    <a href="../sitemap.html" class="hover:text-[#f97316]">Sitemap</a>
+                </nav>
+            </div>
+            <p class="mt-6 text-xs text-slate-500">&copy; 2026 SwipeIron. Quote or share excerpts with credit and a link to SwipeIron.com. Full republication requires <a href="../contact.html" class="text-[#f97316] hover:underline">permission</a>.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            button.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+        }
+
+        document.querySelectorAll('.js-current-year').forEach(function (el) {
+            el.textContent = String(Math.max(2027, new Date().getFullYear()));
+        });
+    </script>
+</body>
+</html>
