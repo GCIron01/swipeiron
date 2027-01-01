@@ -301,6 +301,9 @@
         let currentUnit = 'us';
         let compareList = [];
         let currentSubcategory = null;
+        let specDictionary = null;
+        let dictionaryPathIndex = {};
+        let dictionarySpecs = [];
 
         const TOP_LEVEL_SPEC_KEYS = [
             'operating_weight_lbs', 'engine_hp', 'bucket_capacity_cy', 'max_reach_ft',
@@ -327,8 +330,8 @@
             ah: 'ah', kwh: 'kwh',
             rpm: 'rpm',
             lbft: 'lbft', ft_lbs: 'lbft', nm: 'nm',
-            amps: 'amps', amp: 'amps', cca: 'cca', v: 'v',
-            db: 'db'
+            amps: 'amps', amp: 'amps', a: 'amps', cca: 'cca', v: 'v',
+            db: 'db', hr: 'hours', ftlbs: 'lbft', usd: 'usd', year: 'year'
         };
 
         const TWO_PART_UNITS = ['cu_in', 'cu_yd', 'ft_lbs'];
@@ -383,7 +386,8 @@
                 cu_in: 'cu in', cc: 'cu in', qt: 'qt',
                 ah: 'Ah', kwh: 'kWh', rpm: 'rpm',
                 lbft: 'lb-ft', nm: 'lb-ft',
-                amps: 'A', cca: 'CCA', v: 'V', db: 'dB'
+                amps: 'A', cca: 'CCA', v: 'V', db: 'dB',
+                usd: 'USD', year: ''
             },
             metric: {
                 in: 'mm', ft: 'm', mm: 'mm', cm: 'cm', m: 'm',
@@ -398,9 +402,163 @@
                 cu_in: 'cm³', cc: 'cc', qt: 'L',
                 ah: 'Ah', kwh: 'kWh', rpm: 'rpm',
                 lbft: 'N·m', nm: 'N·m',
-                amps: 'A', cca: 'CCA', v: 'V', db: 'dB'
+                amps: 'A', cca: 'CCA', v: 'V', db: 'dB',
+                usd: 'USD', year: ''
             }
         };
+
+        function normalizeUnit(unit) {
+            if (!unit) return null;
+            return UNIT_ALIASES[unit] || unit;
+        }
+
+        function isUsableValue(value) {
+            if (value === null || value === undefined || value === '') return false;
+            if (Array.isArray(value)) return value.length > 0;
+            if (typeof value === 'object') return false;
+            return true;
+        }
+
+        function readMemberValue(model, path) {
+            if (!model || !path) return undefined;
+            const dot = path.indexOf('.');
+            if (dot < 0) return undefined;
+            const location = path.slice(0, dot);
+            const name = path.slice(dot + 1);
+            if (location === 'column') return model[name];
+            const container = model[location];
+            if (!container || typeof container !== 'object' || Array.isArray(container)) return undefined;
+            return container[name];
+        }
+
+        function flattenDisplayValue(value) {
+            if (Array.isArray(value)) return value.join(', ');
+            return value;
+        }
+
+        function convertBetweenUnits(value, fromUnit, toUnit) {
+            const from = normalizeUnit(fromUnit);
+            const to = normalizeUnit(toUnit);
+            if (!from || !to || from === to) return value;
+            if ((from === 'lbs' && to === 'lbf') || (from === 'lbf' && to === 'lbs')) return value;
+            if (from === 'deg' && to === 'percent') return 100 * Math.tan(value * Math.PI / 180);
+            if (from === 'percent' && to === 'deg') return Math.atan(value / 100) * 180 / Math.PI;
+            const units = specDictionary && specDictionary.units ? specDictionary.units : null;
+            if (units) {
+                const fromMeta = units[fromUnit] || units[from];
+                const toMeta = units[toUnit] || units[to];
+                if (fromMeta && toMeta && fromMeta.quantity === toMeta.quantity && fromMeta.factor && toMeta.factor) {
+                    return value * fromMeta.factor / toMeta.factor;
+                }
+            }
+            const asUs = convertValue(value, from, 'us');
+            if (asUs.unit === to) return asUs.value;
+            const asMetric = convertValue(value, from, 'metric');
+            if (asMetric.unit === to) return asMetric.value;
+            return value;
+        }
+
+        function buildDictionaryIndex() {
+            dictionaryPathIndex = {};
+            dictionarySpecs = [];
+            if (!specDictionary || !Array.isArray(specDictionary.specs)) return;
+            dictionarySpecs = specDictionary.specs.slice();
+            dictionarySpecs.forEach(function (spec) {
+                (spec.members || []).forEach(function (member) {
+                    if (member && member.path) dictionaryPathIndex[member.path] = spec;
+                });
+            });
+        }
+
+        async function loadDictionary() {
+            try {
+                const response = await fetch('data/spec_dictionary.json');
+                if (!response.ok) throw new Error('dictionary fetch failed');
+                specDictionary = await response.json();
+                buildDictionaryIndex();
+            } catch (error) {
+                specDictionary = null;
+                dictionaryPathIndex = {};
+                dictionarySpecs = [];
+            }
+        }
+
+        function pickDictionaryMember(model, spec) {
+            const members = spec.members || [];
+            const usable = members.filter(function (member) {
+                return isUsableValue(readMemberValue(model, member.path));
+            });
+            if (!usable.length) return null;
+            const primary = usable.filter(function (member) { return !member.fallback_only; });
+            const pool = primary.length ? primary : usable;
+            const usPool = pool.filter(function (member) { return !member.metric; });
+            const chosenPool = usPool.length ? usPool : pool;
+            for (let i = 0; i < members.length; i++) {
+                if (chosenPool.indexOf(members[i]) !== -1) return members[i];
+            }
+            return chosenPool[0];
+        }
+
+        function collectDictionaryEntries(model) {
+            const entries = {};
+            dictionarySpecs.forEach(function (spec) {
+                if (!spec || spec.hidden) return;
+                const member = pickDictionaryMember(model, spec);
+                if (!member) return;
+                const raw = flattenDisplayValue(readMemberValue(model, member.path));
+                const storedUnit = normalizeUnit(member.unit);
+                const canonicalUnit = normalizeUnit(spec.unit);
+                let value = raw;
+                let unit = storedUnit;
+                const numeric = parseNumeric(raw);
+                if (numeric != null && canonicalUnit) {
+                    value = convertBetweenUnits(numeric, storedUnit || canonicalUnit, canonicalUnit);
+                    unit = canonicalUnit;
+                } else if (canonicalUnit && numeric == null) {
+                    unit = null;
+                }
+                entries[spec.canonical_key] = {
+                    key: spec.canonical_key,
+                    value: value,
+                    unit: unit,
+                    label: spec.label,
+                    section: spec.section,
+                    displayOrder: spec.display_order || 9999,
+                    fromDictionary: true
+                };
+            });
+            return entries;
+        }
+
+        function collectUnknownEntries(model) {
+            const entries = {};
+            function consider(path, key, value) {
+                if (dictionaryPathIndex[path]) return;
+                if (!isUsableValue(value) && typeof value !== 'boolean' && value !== 0) return;
+                if (!isUsableValue(value)) return;
+                const flat = flattenDisplayValue(value);
+                const unitInfo = findUnitInKey(key);
+                entries['unknown::' + path] = {
+                    key: key,
+                    value: flat,
+                    unit: unitInfo ? unitInfo.unit : null,
+                    label: humanLabel(key),
+                    section: groupForRow(key, humanLabel(key)),
+                    displayOrder: 10000,
+                    fromDictionary: false
+                };
+            }
+
+            Object.keys(model || {}).forEach(function (key) {
+                if (key === 'specs' || key === 'dimensions') return;
+                consider('column.' + key, key, model[key]);
+            });
+            const specs = model && model.specs && typeof model.specs === 'object' && !Array.isArray(model.specs) ? model.specs : {};
+            const dimensions = model && model.dimensions && typeof model.dimensions === 'object' && !Array.isArray(model.dimensions) ? model.dimensions : {};
+            Object.keys(specs).forEach(function (key) { consider('specs.' + key, key, specs[key]); });
+            Object.keys(dimensions).forEach(function (key) { consider('dimensions.' + key, key, dimensions[key]); });
+            return entries;
+        }
 
         function isPresent(value) {
             return value !== null && value !== undefined && value !== '';
@@ -578,7 +736,7 @@
                 if (unit === 'kg') return { value: n / 0.45359237, unit: 'lbs' };
                 if (unit === 'l') return { value: n / 3.785411784, unit: 'gal' };
                 if (unit === 'kmh') return { value: n / 1.609344, unit: 'mph' };
-                if (unit === 'kw') return { value: n / 0.745699872, unit: 'hp' };
+                if (unit === 'kw') return { value: n, unit: 'kw' };
                 if (unit === 'kgcm2') return { value: n * 14.223343307, unit: 'psi' };
                 if (unit === 'nm') return { value: n / 1.3558179483, unit: 'lbft' };
                 if (unit === 'cc') return { value: n / 16.387064, unit: 'cu_in' };
@@ -792,26 +950,59 @@
             renderComparisonTable();
         }
 
+        function collectCompareEntries(model) {
+            if (specDictionary && dictionarySpecs.length) {
+                return Object.assign({}, collectUnknownEntries(model), collectDictionaryEntries(model));
+            }
+            return collectModelEntries(model);
+        }
+
         function renderComparisonTable() {
             const container = document.getElementById('comparison-table-container');
-            const modelEntries = alignComparisonEntries(compareList.map(collectModelEntries));
+            const usingDictionary = !!(specDictionary && dictionarySpecs.length);
+            const modelEntries = usingDictionary
+                ? compareList.map(collectCompareEntries)
+                : alignComparisonEntries(compareList.map(collectModelEntries));
             const rowMap = {};
 
             modelEntries.forEach(function (entries) {
                 Object.keys(entries).forEach(function (id) {
                     if (!rowMap[id]) {
-                        rowMap[id] = { id: id, label: entries[id].label };
+                        rowMap[id] = {
+                            id: id,
+                            label: entries[id].label,
+                            section: entries[id].section,
+                            displayOrder: entries[id].displayOrder,
+                            fromDictionary: entries[id].fromDictionary
+                        };
                     }
                 });
             });
 
-            const rows = Object.keys(rowMap).map(function (id) { return rowMap[id]; });
-            const grouped = { Performance: [], Power: [], Dimensions: [], Other: [] };
+            const rows = Object.keys(rowMap).map(function (id) { return rowMap[id]; }).filter(function (row) {
+                return modelEntries.some(function (entries) { return !!entries[row.id]; });
+            });
+            const sectionOrder = usingDictionary && specDictionary.sections
+                ? specDictionary.sections.slice()
+                : ['Performance', 'Power', 'Dimensions', 'Other'];
+            if (sectionOrder.indexOf('Other') === -1) sectionOrder.push('Other');
+            const grouped = {};
+            sectionOrder.forEach(function (name) { grouped[name] = []; });
             rows.forEach(function (row) {
-                grouped[groupForRow(row.id, row.label)].push(row);
+                const section = usingDictionary
+                    ? (row.section || 'Other')
+                    : groupForRow(row.id, row.label);
+                if (!grouped[section]) grouped[section] = [];
+                grouped[section].push(row);
             });
             Object.keys(grouped).forEach(function (groupName) {
-                grouped[groupName].sort(function (a, b) { return a.label.localeCompare(b.label); });
+                grouped[groupName].sort(function (a, b) {
+                    if (usingDictionary) {
+                        const orderDelta = (a.displayOrder || 9999) - (b.displayOrder || 9999);
+                        if (orderDelta !== 0) return orderDelta;
+                    }
+                    return a.label.localeCompare(b.label);
+                });
             });
 
             let html = `
@@ -827,9 +1018,9 @@
             });
             html += `</tr></thead><tbody>`;
 
-            ['Performance', 'Power', 'Dimensions', 'Other'].forEach(function (groupName) {
+            sectionOrder.concat(Object.keys(grouped).filter(function (name) { return sectionOrder.indexOf(name) === -1; })).forEach(function (groupName) {
                 const groupRows = grouped[groupName];
-                if (!groupRows.length) return;
+                if (!groupRows || !groupRows.length) return;
                 const groupHeading = groupName === 'Dimensions'
                     ? `<span class="inline-flex items-center gap-2">${groupName}${dimensionsInfoMarkup()}</span>`
                     : groupName;
@@ -891,6 +1082,7 @@
         }
 
         async function init() {
+            await loadDictionary();
             await loadData();
         }
 
