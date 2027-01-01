@@ -541,13 +541,15 @@
         const countEl = document.getElementById('results-count');
         if (countEl) countEl.textContent = 'Loading ' + brandName + ' models...';
         try {
-            const { data, error } = await supabaseClient
-                .from('equipment_models')
-                .select('*')
-                .eq('brand', brandName)
-                .order('model', { ascending: true });
-            if (error) throw error;
-            equipmentDatabase = data || [];
+            equipmentDatabase = await SwipeIronSpecs.fetchAll(function (from, to) {
+                return supabaseClient
+                    .from('equipment_models')
+                    .select('*')
+                    .eq('brand', brandName)
+                    .order('model', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(from, to);
+            });
             const categories = uniqueCategories(equipmentDatabase);
             if (categories.length === 1 && categories[0] === 'Aerial') {
                 filteredData = equipmentDatabase.slice();
@@ -1024,7 +1026,7 @@
     function openDetailModal(model, powerBadge, quickStatsHTML, specRows, dimensions, materialHandling) {
         const existing = document.querySelector('.brand-detail-modal');
         if (existing) existing.remove();
-        const hasDimensions = SwipeIronSpecs.number(model, 'overall_length_in') || SwipeIronSpecs.number(model, 'overall_width_in') || SwipeIronSpecs.number(model, 'overall_height_in');
+        const hasDimensions = SwipeIronSpecs.number(model, 'overall_length_in') || SwipeIronSpecs.number(model, 'overall_width_in') || SwipeIronSpecs.number(model, 'overall_height_in') || SwipeIronSpecs.lengthToForkFaceIn(model) || SwipeIronSpecs.overallLengthWithForksIn(model);
         const modal = document.createElement('div');
         modal.className = 'brand-detail-modal fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-4';
         modal.innerHTML = `
@@ -1046,12 +1048,12 @@
                     ${(!materialHandling || hasDimensions) ? `
                     <h3 class="text-xl font-semibold mb-4 text-slate-300 flex items-center gap-2">Dimensions ${dimensionsInfoMarkup()}</h3>
                     <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 mb-8">
+                        ${materialHandling ? SwipeIronSpecs.materialHandlingDimensionsHtml(model) : `
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div><div class="text-xs text-slate-400">Overall Length${materialHandling ? ' <span class="text-orange-400">*</span>' : ''}</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_length_in') || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
-                            <div><div class="text-xs text-slate-400">Overall Width</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_width_in') || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
-                            <div><div class="text-xs text-slate-400">Overall Height</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_height_in') || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
-                        </div>
-                        ${materialHandling ? '<div class="mt-4 pt-4 border-t border-slate-800"><p class="text-xs text-slate-400"><span class="text-orange-400">*</span> Overall Length does not include forks</p></div>' : ''}
+                            <div><div class="text-xs text-slate-400">Overall Length</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_length_in') || 0}</div><div class="text-xs text-slate-500">in</div></div>
+                            <div><div class="text-xs text-slate-400">Overall Width</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_width_in') || 0}</div><div class="text-xs text-slate-500">in</div></div>
+                            <div><div class="text-xs text-slate-400">Overall Height</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_height_in') || 0}</div><div class="text-xs text-slate-500">in</div></div>
+                        </div>`}
                     </div>` : ''}
                     ${(model.standard_equipment && model.standard_equipment.length) ? `<h3 class="text-xl font-semibold mb-4 text-slate-300">Standard Equipment</h3><div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 mb-8"><div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">${model.standard_equipment.map(function (item) { return `<div class="flex items-start gap-2 py-1"><i class="fa-solid fa-check text-emerald-400 mt-1"></i><span>${escapeHtml(item)}</span></div>`; }).join('')}</div></div>` : ''}
                     ${(model.options_accessories && model.options_accessories.length) ? `<h3 class="text-xl font-semibold mb-4 text-slate-300">Options & Accessories</h3><div class="bg-slate-950 border border-slate-800 rounded-2xl p-6"><div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">${model.options_accessories.map(function (item) { return `<div class="flex items-start gap-2 py-1"><i class="fa-solid fa-plus text-orange-400 mt-1"></i><span>${escapeHtml(item)}</span></div>`; }).join('')}</div></div>` : ''}

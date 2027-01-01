@@ -535,14 +535,16 @@
         const countEl = document.getElementById('results-count');
         if (countEl) countEl.textContent = 'Loading ' + brandName + ' models...';
         try {
-            const { data, error } = await supabaseClient
-                .from('equipment_models')
-                .select('*')
-                .eq('category', 'Aerial')
-                .eq('brand', brandName)
-                .order('model', { ascending: true });
-            if (error) throw error;
-            equipmentDatabase = data || [];
+            equipmentDatabase = await SwipeIronSpecs.fetchAll(function (from, to) {
+                return supabaseClient
+                    .from('equipment_models')
+                    .select('*')
+                    .eq('category', 'Aerial')
+                    .eq('brand', brandName)
+                    .order('model', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(from, to);
+            });
             filteredData = equipmentDatabase.slice();
             renderFilters();
             renderEquipmentCards();
