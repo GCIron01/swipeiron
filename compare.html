@@ -152,13 +152,23 @@
             return specInfoMarkup('About weight', 'Weights may vary based on options, attachments, and machine configuration. See the manufacturer\'s spec sheet for exact figures.');
         }
 
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function isWeightSpec(labelOrKey) {
             return /weight/i.test(String(labelOrKey || ''));
         }
 
         function specLabelHtml(label) {
-            if (!isWeightSpec(label)) return label;
-            return `<span class="inline-flex items-center gap-1">${label} ${weightInfoMarkup()}</span>`;
+            const safeLabel = escapeHtml(label);
+            if (!isWeightSpec(label)) return safeLabel;
+            return `<span class="inline-flex items-center gap-1">${safeLabel} ${weightInfoMarkup()}</span>`;
         }
 
         function dimensionsInfoIsShown(wrap) {
@@ -292,6 +302,357 @@
         let compareList = [];
         let currentSubcategory = null;
 
+        const TOP_LEVEL_SPEC_KEYS = [
+            'operating_weight_lbs', 'engine_hp', 'bucket_capacity_cy', 'max_reach_ft',
+            'fuel_capacity_gal', 'power_source', 'engine_brand', 'engine_model'
+        ];
+
+        const UNIT_ALIASES = {
+            in: 'in', inch: 'in', inches: 'in',
+            ft: 'ft', foot: 'ft', feet: 'ft',
+            mm: 'mm', cm: 'cm', m: 'm',
+            lbs: 'lbs', lb: 'lbs',
+            kg: 'kg',
+            lbf: 'lbf',
+            gal: 'gal', l: 'l', liters: 'l', litres: 'l',
+            psi: 'psi', kgcm2: 'kgcm2', psf: 'psf',
+            mph: 'mph', kmh: 'kmh', kph: 'kmh', fpm: 'fpm',
+            hp: 'hp', kw: 'kw',
+            sec: 'sec', seconds: 'sec', hours: 'hours',
+            deg: 'deg', degrees: 'deg',
+            percent: 'percent',
+            cy: 'cy', cu_yd: 'cy', yd: 'cy',
+            gpm: 'gpm',
+            cu_in: 'cu_in', cc: 'cc', qt: 'qt',
+            ah: 'ah', kwh: 'kwh',
+            rpm: 'rpm',
+            lbft: 'lbft', ft_lbs: 'lbft', nm: 'nm',
+            amps: 'amps', amp: 'amps', cca: 'cca', v: 'v',
+            db: 'db'
+        };
+
+        const TWO_PART_UNITS = ['cu_in', 'cu_yd', 'ft_lbs'];
+
+        const STEM_ALIASES = {
+            fuel_tank: 'fuel_capacity',
+            fuel_tank_capacity: 'fuel_capacity',
+            fuel_capacity: 'fuel_capacity',
+            weight: 'operating_weight',
+            operating_weight: 'operating_weight',
+            hydraulic_tank: 'hydraulic_capacity',
+            hydraulic_tank_capacity: 'hydraulic_capacity',
+            hydraulic_reservoir: 'hydraulic_capacity',
+            hydraulic_system_capacity: 'hydraulic_capacity',
+            wheel_base: 'wheelbase',
+            tailswing: 'tail_swing'
+        };
+
+        const UNIT_FAMILY = {
+            in: 'length', ft: 'length', mm: 'length', cm: 'length', m: 'length',
+            lbs: 'mass', kg: 'mass',
+            lbf: 'force',
+            gal: 'volume', l: 'volume', qt: 'volume',
+            psi: 'pressure', kgcm2: 'pressure', psf: 'pressure',
+            mph: 'speed', kmh: 'speed', fpm: 'speed',
+            hp: 'power', kw: 'power',
+            sec: 'time', hours: 'time',
+            deg: 'angle', percent: 'ratio',
+            cy: 'volume', cu_in: 'volume', cc: 'volume',
+            gpm: 'flow',
+            ah: 'charge', kwh: 'energy',
+            rpm: 'rotation',
+            lbft: 'torque', nm: 'torque',
+            amps: 'current', cca: 'current', v: 'voltage',
+            db: 'sound'
+        };
+
+        const US_UNITS = new Set(['in', 'ft', 'lbs', 'lbf', 'gal', 'psi', 'psf', 'mph', 'hp', 'cy', 'gpm', 'cu_in', 'qt', 'lbft', 'fpm']);
+        const METRIC_UNITS = new Set(['mm', 'cm', 'm', 'kg', 'l', 'kgcm2', 'kmh', 'kw', 'cc', 'nm']);
+
+        const UNIT_LABELS = {
+            us: {
+                in: 'in', ft: 'ft', mm: 'in', cm: 'in', m: 'ft',
+                lbs: 'lbs', kg: 'lbs', lbf: 'lbf',
+                gal: 'gal', l: 'gal',
+                psi: 'psi', kgcm2: 'psi', psf: 'psf',
+                mph: 'mph', kmh: 'mph', fpm: 'fpm',
+                hp: 'hp', kw: 'hp',
+                sec: 'sec', hours: 'hr',
+                deg: 'deg', percent: '%',
+                cy: 'cu yd', gpm: 'gpm',
+                cu_in: 'cu in', cc: 'cu in', qt: 'qt',
+                ah: 'Ah', kwh: 'kWh', rpm: 'rpm',
+                lbft: 'lb-ft', nm: 'lb-ft',
+                amps: 'A', cca: 'CCA', v: 'V', db: 'dB'
+            },
+            metric: {
+                in: 'mm', ft: 'm', mm: 'mm', cm: 'cm', m: 'm',
+                lbs: 'kg', kg: 'kg', lbf: 'kN',
+                gal: 'L', l: 'L',
+                psi: 'kPa', kgcm2: 'kg/cm²', psf: 'kPa',
+                mph: 'km/h', kmh: 'km/h', fpm: 'm/min',
+                hp: 'kW', kw: 'kW',
+                sec: 'sec', hours: 'hr',
+                deg: 'deg', percent: '%',
+                cy: 'm³', gpm: 'L/min',
+                cu_in: 'cm³', cc: 'cc', qt: 'L',
+                ah: 'Ah', kwh: 'kWh', rpm: 'rpm',
+                lbft: 'N·m', nm: 'N·m',
+                amps: 'A', cca: 'CCA', v: 'V', db: 'dB'
+            }
+        };
+
+        function isPresent(value) {
+            return value !== null && value !== undefined && value !== '';
+        }
+
+        function parseNumeric(value) {
+            if (typeof value === 'number' && Number.isFinite(value)) return value;
+            if (typeof value === 'string' && value.trim() !== '' && /^-?\d+(\.\d+)?$/.test(value.trim())) {
+                return Number(value.trim());
+            }
+            return null;
+        }
+
+        function findUnitInKey(key) {
+            const parts = String(key || '').toLowerCase().split('_').filter(Boolean);
+            for (let i = 0; i < parts.length - 1; i++) {
+                const two = parts[i] + '_' + parts[i + 1];
+                if (TWO_PART_UNITS.includes(two) && UNIT_ALIASES[two]) {
+                    return { unit: UNIT_ALIASES[two], token: two, index: i, span: 2 };
+                }
+            }
+            for (let i = parts.length - 1; i >= 0; i--) {
+                if (UNIT_ALIASES[parts[i]]) {
+                    return { unit: UNIT_ALIASES[parts[i]], token: parts[i], index: i, span: 1 };
+                }
+            }
+            return null;
+        }
+
+        function incomingUnitFamily(unit) {
+            return unit ? (UNIT_FAMILY[unit] || unit) : null;
+        }
+
+        function canonicalStem(key) {
+            const raw = String(key || '').toLowerCase();
+            const found = findUnitInKey(raw);
+            let parts = raw.split('_').filter(Boolean);
+            if (found) {
+                parts.splice(found.index, found.span);
+            }
+            let stem = parts.join('_');
+            if (STEM_ALIASES[stem]) stem = STEM_ALIASES[stem];
+            return stem || raw;
+        }
+
+        function titleCaseKey(key) {
+            return String(key || '').replace(/_/g, ' ').replace(/\b\w/g, function (letter) {
+                return letter.toUpperCase();
+            });
+        }
+
+        function humanLabel(key) {
+            const raw = String(key || '');
+            const found = findUnitInKey(raw);
+            let parts = raw.split('_').filter(Boolean);
+            if (found) parts.splice(found.index, found.span);
+            const stem = parts.join('_') || raw;
+            const aliased = STEM_ALIASES[stem.toLowerCase()] || stem;
+            const stripped = titleCaseKey(aliased);
+            if (stripped.split(' ').filter(Boolean).length < 2) {
+                return titleCaseKey(STEM_ALIASES[raw.toLowerCase()] || raw);
+            }
+            return stripped;
+        }
+
+        function sourceRank(source) {
+            if (source === 'specs') return 3;
+            if (source === 'dimensions') return 2;
+            return 1;
+        }
+
+        function unitPreference(unit) {
+            if (!unit) return 0;
+            if (US_UNITS.has(unit)) return 3;
+            if (METRIC_UNITS.has(unit)) return 1;
+            return 2;
+        }
+
+        function shouldReplaceEntry(existing, incoming) {
+            if (!existing) return true;
+            const unitDelta = unitPreference(incoming.unit) - unitPreference(existing.unit);
+            if (unitDelta !== 0) return unitDelta > 0;
+            return sourceRank(incoming.source) > sourceRank(existing.source);
+        }
+
+        function collectModelEntries(model) {
+            const specs = model && model.specs && typeof model.specs === 'object' && !Array.isArray(model.specs) ? model.specs : {};
+            const dimensions = model && model.dimensions && typeof model.dimensions === 'object' && !Array.isArray(model.dimensions) ? model.dimensions : {};
+            const candidates = [];
+
+            function consider(key, value, source) {
+                if (!isPresent(value)) return;
+                if (typeof value === 'object') {
+                    if (Array.isArray(value)) {
+                        if (!value.length) return;
+                        value = value.join(', ');
+                    } else {
+                        return;
+                    }
+                }
+                const unitInfo = findUnitInKey(key);
+                if (!unitInfo) {
+                    const suffixes = ['_in', '_ft', '_lbs', '_m', '_kg'];
+                    if (suffixes.some(function (suffix) { return isPresent(specs[key + suffix]) || isPresent(dimensions[key + suffix]); })) {
+                        return;
+                    }
+                }
+                candidates.push({
+                    key: key,
+                    value: value,
+                    unit: unitInfo ? unitInfo.unit : null,
+                    source: source,
+                    label: humanLabel(key),
+                    stem: canonicalStem(key),
+                    family: incomingUnitFamily(unitInfo ? unitInfo.unit : null)
+                });
+            }
+
+            Object.keys(dimensions).forEach(function (key) { consider(key, dimensions[key], 'dimensions'); });
+            TOP_LEVEL_SPEC_KEYS.forEach(function (key) { consider(key, model[key], 'top'); });
+            Object.keys(specs).forEach(function (key) { consider(key, specs[key], 'specs'); });
+
+            const familiesByStem = {};
+            candidates.forEach(function (item) {
+                if (!item.family) return;
+                if (!familiesByStem[item.stem]) familiesByStem[item.stem] = new Set();
+                familiesByStem[item.stem].add(item.family);
+            });
+
+            const bestBySlot = {};
+            candidates.forEach(function (item) {
+                const slot = item.family ? item.stem + '::' + item.family : item.stem;
+                if (shouldReplaceEntry(bestBySlot[slot], item)) bestBySlot[slot] = item;
+            });
+            return bestBySlot;
+        }
+
+        function alignComparisonEntries(modelEntries) {
+            const familiesByStem = {};
+            modelEntries.forEach(function (entries) {
+                Object.keys(entries).forEach(function (id) {
+                    const item = entries[id];
+                    if (!item.family) return;
+                    if (!familiesByStem[item.stem]) familiesByStem[item.stem] = new Set();
+                    familiesByStem[item.stem].add(item.family);
+                });
+            });
+
+            return modelEntries.map(function (entries) {
+                const aligned = {};
+                Object.keys(entries).forEach(function (id) {
+                    const item = entries[id];
+                    let nextId = id;
+                    if (!item.family) {
+                        const families = familiesByStem[item.stem];
+                        if (families && families.size === 1) {
+                            nextId = item.stem + '::' + Array.from(families)[0];
+                        }
+                    }
+                    if (shouldReplaceEntry(aligned[nextId], item)) aligned[nextId] = item;
+                });
+                return aligned;
+            });
+        }
+
+        function convertValue(value, unit, system) {
+            if (unit == null) return { value: value, unit: null };
+            const n = parseNumeric(value);
+            if (n == null) return { value: value, unit: unit };
+
+            if (system === 'us') {
+                if (unit === 'm') return { value: n / 0.3048, unit: 'ft' };
+                if (unit === 'mm') return { value: n / 25.4, unit: 'in' };
+                if (unit === 'cm') return { value: n / 2.54, unit: 'in' };
+                if (unit === 'kg') return { value: n / 0.45359237, unit: 'lbs' };
+                if (unit === 'l') return { value: n / 3.785411784, unit: 'gal' };
+                if (unit === 'kmh') return { value: n / 1.609344, unit: 'mph' };
+                if (unit === 'kw') return { value: n / 0.745699872, unit: 'hp' };
+                if (unit === 'kgcm2') return { value: n * 14.223343307, unit: 'psi' };
+                if (unit === 'nm') return { value: n / 1.3558179483, unit: 'lbft' };
+                if (unit === 'cc') return { value: n / 16.387064, unit: 'cu_in' };
+                return { value: n, unit: unit };
+            }
+
+            if (unit === 'in') return { value: n * 25.4, unit: 'mm' };
+            if (unit === 'ft') return { value: n * 0.3048, unit: 'm' };
+            if (unit === 'lbs') return { value: n * 0.45359237, unit: 'kg' };
+            if (unit === 'lbf') return { value: n * 0.0044482216153, unit: 'kn' };
+            if (unit === 'gal') return { value: n * 3.785411784, unit: 'l' };
+            if (unit === 'psi') return { value: n * 6.8947572932, unit: 'kpa' };
+            if (unit === 'psf') return { value: n * 0.047880259, unit: 'kpa' };
+            if (unit === 'mph') return { value: n * 1.609344, unit: 'kmh' };
+            if (unit === 'hp') return { value: n * 0.745699872, unit: 'kw' };
+            if (unit === 'cy') return { value: n * 0.764554858, unit: 'm3' };
+            if (unit === 'gpm') return { value: n * 3.785411784, unit: 'lmin' };
+            if (unit === 'cu_in') return { value: n * 16.387064, unit: 'cm3' };
+            if (unit === 'qt') return { value: n * 0.946352946, unit: 'l' };
+            if (unit === 'lbft') return { value: n * 1.3558179483, unit: 'nm' };
+            if (unit === 'fpm') return { value: n * 0.3048, unit: 'mpm' };
+            return { value: n, unit: unit };
+        }
+
+        function formatNumber(value, unit) {
+            if (!Number.isFinite(value)) return String(value);
+            let digits = 0;
+            const abs = Math.abs(value);
+            if (unit === 'm' || unit === 'm3' || unit === 'kn') digits = abs >= 10 ? 2 : 2;
+            else if (unit === 'mm' || unit === 'cm3' || unit === 'kpa') digits = abs >= 100 ? 0 : 1;
+            else if (unit === 'kg' || unit === 'l' || unit === 'lmin' || unit === 'kw' || unit === 'nm' || unit === 'mpm') digits = abs >= 100 ? 0 : 1;
+            else if (Number.isInteger(value)) digits = 0;
+            else if (abs >= 100) digits = 1;
+            else digits = 2;
+            const rounded = Number(value.toFixed(digits));
+            return rounded.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+        }
+
+        function displayUnitLabel(unit, system) {
+            if (!unit) return '';
+            if (unit === 'kn') return 'kN';
+            if (unit === 'kpa') return 'kPa';
+            if (unit === 'm3') return 'm³';
+            if (unit === 'lmin') return 'L/min';
+            if (unit === 'cm3') return 'cm³';
+            if (unit === 'mpm') return 'm/min';
+            const labels = UNIT_LABELS[system] || UNIT_LABELS.us;
+            return labels[unit] || unit;
+        }
+
+        function formatSpecValue(entry, system) {
+            if (!entry) return '—';
+            const raw = entry.value;
+            if (typeof raw === 'boolean') return raw ? 'Yes' : 'No';
+            const numeric = parseNumeric(raw);
+            if (numeric == null || !entry.unit) {
+                return String(raw);
+            }
+            const converted = convertValue(numeric, entry.unit, system);
+            const label = displayUnitLabel(converted.unit, system);
+            const numberText = formatNumber(converted.value, converted.unit);
+            if (!label) return numberText;
+            if (label === '%') return numberText + '%';
+            return numberText + ' ' + label;
+        }
+
+        function groupForRow(id, label) {
+            const text = (id + ' ' + label).toLowerCase();
+            if (/(battery|engine|fuel|voltage|power|motor|hp|charger|def tank|alternator)/.test(text)) return 'Power';
+            if (/(length|width|height|clearance|weight|wheelbase|dimension|track width|platform length|platform width)/.test(text)) return 'Dimensions';
+            if (/(capacity|speed|reach|gradeability|radius|lift time|lower time|occupants|drive)/.test(text)) return 'Performance';
+            return 'Other';
+        }
+
         async function loadData() {
             const pageSize = 1000;
             let from = 0;
@@ -319,17 +680,18 @@
             const container = document.getElementById('subcategory-grid');
             const subs = [...new Set(equipmentDatabase.map(m => m.subcategory).filter(Boolean))].sort();
 
-            let html = '';
+            container.innerHTML = '';
             subs.forEach(sub => {
                 const count = equipmentDatabase.filter(m => m.subcategory === sub).length;
-                html += `
-                    <div onclick="selectSubcategory('${sub}')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-orange-500 p-6 rounded-3xl cursor-pointer">
-                        <div class="font-semibold text-lg">${sub}</div>
-                        <div class="text-sm text-slate-400 mt-1">${count} models</div>
-                    </div>
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-orange-500 p-6 rounded-3xl cursor-pointer';
+                card.innerHTML = `
+                    <div class="font-semibold text-lg">${escapeHtml(sub)}</div>
+                    <div class="text-sm text-slate-400 mt-1">${count} models</div>
                 `;
+                card.addEventListener('click', function () { selectSubcategory(sub); });
+                container.appendChild(card);
             });
-            container.innerHTML = html;
         }
 
         function selectSubcategory(sub) {
@@ -344,21 +706,22 @@
             const container = document.getElementById('machine-grid');
             const models = equipmentDatabase.filter(m => m.subcategory === currentSubcategory);
 
-            let html = '';
+            container.innerHTML = '';
             models.forEach(model => {
                 const selected = compareList.some(m => m.id === model.id);
-                html += `
-                    <div onclick="toggleMachine(${model.id})" class="bg-slate-900 p-5 rounded-3xl cursor-pointer border ${selected ? 'border-[#f97316]' : 'border-slate-800'}">
-                        <div class="flex justify-between">
-                            <div>
-                                <div class="font-bold">${model.brand} ${model.model}</div>
-                            </div>
-                            ${selected ? '<i class="fa-solid fa-check-circle text-[#f97316]"></i>' : ''}
+                const card = document.createElement('div');
+                card.className = `bg-slate-900 p-5 rounded-3xl cursor-pointer border ${selected ? 'border-[#f97316]' : 'border-slate-800'}`;
+                card.innerHTML = `
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="font-bold">${escapeHtml(model.brand)} ${escapeHtml(model.model)}</div>
                         </div>
+                        ${selected ? '<i class="fa-solid fa-check-circle text-[#f97316]"></i>' : ''}
                     </div>
                 `;
+                card.addEventListener('click', function () { toggleMachine(model.id); });
+                container.appendChild(card);
             });
-            container.innerHTML = html;
             updateSelectedBar();
         }
 
@@ -388,12 +751,18 @@
             bar.classList.remove('hidden');
             count.textContent = compareList.length;
 
-            let html = '';
+            list.innerHTML = '';
             compareList.forEach((m, i) => {
-                html += `<div class="bg-slate-800 px-3 py-1 rounded-xl text-sm flex items-center gap-2">${m.brand} ${m.model}
-                    <button onclick="event.stopImmediatePropagation(); removeMachine(${i})" class="text-red-400"><i class="fa-solid fa-times"></i></button></div>`;
+                const chip = document.createElement('div');
+                chip.className = 'bg-slate-800 px-3 py-1 rounded-xl text-sm flex items-center gap-2';
+                chip.innerHTML = `${escapeHtml(m.brand)} ${escapeHtml(m.model)}
+                    <button type="button" class="text-red-400"><i class="fa-solid fa-times"></i></button>`;
+                chip.querySelector('button').addEventListener('click', function (event) {
+                    event.stopImmediatePropagation();
+                    removeMachine(i);
+                });
+                list.appendChild(chip);
             });
-            list.innerHTML = html;
         }
 
         function removeMachine(index) {
@@ -424,131 +793,66 @@
         }
 
         function renderComparisonTable() {
-    const container = document.getElementById('comparison-table-container');
-    
-    // Define logical groups
-    const groups = {
-        'Performance': [
-            'platform_height', 'work_height', 'horizontal_reach', 'up_and_over',
-            'platform_capacity', 'gradeability', 'drive_speed', 'turning_radius',
-            'lift_time', 'lower_time', 'max_drive_height'
-        ],
-        'Power': [
-            'power_source', 'engine', 'battery', 'voltage', 'fuel_type'
-        ],
-        'Dimensions': [
-            'stowed_length', 'stowed_width', 'stowed_height', 'ground_clearance',
-            'operating_weight', 'weight', 'overall_length', 'overall_width', 'overall_height'
-        ]
-    };
+            const container = document.getElementById('comparison-table-container');
+            const modelEntries = alignComparisonEntries(compareList.map(collectModelEntries));
+            const rowMap = {};
 
-    // Get all unique keys from specs
-    const allKeys = new Set();
-    compareList.forEach(model => {
-        if (model.specs) {
-            Object.keys(model.specs).forEach(key => allKeys.add(key));
-        }
-    });
-
-    let html = `
-        <div class="overflow-x-auto bg-slate-900 rounded-3xl p-6">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="border-b border-slate-700">
-                        <th class="p-4 text-left font-semibold w-64">Specification</th>
-    `;
-
-    compareList.forEach(model => {
-        html += `<th class="p-4 text-center"><div class="font-bold">${model.brand}</div><div class="text-xs text-slate-400">${model.model}</div></th>`;
-    });
-    html += `</tr></thead><tbody>`;
-
-    // Function to render a group
-    function renderGroup(groupName, keywords) {
-        let groupHtml = '';
-        const groupKeys = Array.from(allKeys).filter(key => 
-            keywords.some(kw => key.toLowerCase().includes(kw))
-        );
-
-        if (groupKeys.length === 0) return '';
-
-        const groupHeading = groupName === 'Dimensions'
-            ? `<span class="inline-flex items-center gap-2">${groupName}${dimensionsInfoMarkup()}</span>`
-            : groupName;
-        groupHtml += `<tr class="bg-slate-800"><td colspan="${compareList.length + 1}" class="p-3 font-semibold text-orange-400">${groupHeading}</td></tr>`;
-
-        groupKeys.forEach(key => {
-            const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            groupHtml += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${specLabelHtml(label)}</td>`;
-
-            compareList.forEach(model => {
-                let value = model.specs && model.specs[key] ? model.specs[key] : '—';
-
-                // Unit conversion
-                if (currentUnit === 'metric' && typeof value === 'number') {
-                    if (key.includes('height') || key.includes('reach') || key.includes('length') || key.includes('clearance')) {
-                        value = (value * 0.3048).toFixed(1) + ' m';
-                    } else if (key.includes('weight') || key.includes('capacity')) {
-                        value = Math.round(value * 0.4536) + ' kg';
-                    } else if (key.includes('speed')) {
-                        value = (value * 1.60934).toFixed(1) + ' km/h';
+            modelEntries.forEach(function (entries) {
+                Object.keys(entries).forEach(function (id) {
+                    if (!rowMap[id]) {
+                        rowMap[id] = { id: id, label: entries[id].label };
                     }
-                } else if (typeof value === 'number') {
-                    if (key.includes('height') || key.includes('reach') || key.includes('length') || key.includes('clearance')) value += ' ft';
-                    if (key.includes('weight') || key.includes('capacity')) value = value.toLocaleString() + ' lbs';
-                    if (key.includes('speed')) value += ' mph';
-                    if (key.includes('gradeability')) value += '%';
-                }
-
-                groupHtml += `<td class="p-4 text-center text-[#f97316] font-semibold">${value}</td>`;
+                });
             });
-            groupHtml += `</tr>`;
-        });
 
-        return groupHtml;
-    }
+            const rows = Object.keys(rowMap).map(function (id) { return rowMap[id]; });
+            const grouped = { Performance: [], Power: [], Dimensions: [], Other: [] };
+            rows.forEach(function (row) {
+                grouped[groupForRow(row.id, row.label)].push(row);
+            });
+            Object.keys(grouped).forEach(function (groupName) {
+                grouped[groupName].sort(function (a, b) { return a.label.localeCompare(b.label); });
+            });
 
-    // Render groups in order
-    html += renderGroup('Performance', groups['Performance']);
-    html += renderGroup('Power', groups['Power']);
-    html += renderGroup('Dimensions', groups['Dimensions']);
+            let html = `
+                <div class="overflow-x-auto bg-slate-900 rounded-3xl p-6">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700">
+                                <th class="p-4 text-left font-semibold w-64">Specification</th>
+            `;
 
-    // Render remaining keys under "Other"
-    const usedKeys = new Set();
-    Object.values(groups).flat().forEach(kw => {
-        Array.from(allKeys).forEach(key => {
-            if (key.toLowerCase().includes(kw)) usedKeys.add(key);
-        });
-    });
-
-    const otherKeys = Array.from(allKeys).filter(key => !usedKeys.has(key));
-    
-    if (otherKeys.length > 0) {
-        html += `<tr class="bg-slate-800"><td colspan="${compareList.length + 1}" class="p-3 font-semibold text-orange-400">Other</td></tr>`;
-        
-        otherKeys.sort().forEach(key => {
-            const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            html += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${specLabelHtml(label)}</td>`;
-            
             compareList.forEach(model => {
-                let value = model.specs && model.specs[key] ? model.specs[key] : '—';
-                html += `<td class="p-4 text-center text-[#f97316] font-semibold">${value}</td>`;
+                html += `<th class="p-4 text-center"><div class="font-bold">${escapeHtml(model.brand)}</div><div class="text-xs text-slate-400">${escapeHtml(model.model)}</div></th>`;
             });
-            html += `</tr>`;
-        });
-    }
+            html += `</tr></thead><tbody>`;
 
-    html += `</tbody></table></div>`;
-    container.innerHTML = html;
+            ['Performance', 'Power', 'Dimensions', 'Other'].forEach(function (groupName) {
+                const groupRows = grouped[groupName];
+                if (!groupRows.length) return;
+                const groupHeading = groupName === 'Dimensions'
+                    ? `<span class="inline-flex items-center gap-2">${groupName}${dimensionsInfoMarkup()}</span>`
+                    : groupName;
+                html += `<tr class="bg-slate-800"><td colspan="${compareList.length + 1}" class="p-3 font-semibold text-orange-400">${groupHeading}</td></tr>`;
+                groupRows.forEach(function (row) {
+                    html += `<tr class="border-b border-slate-800"><td class="p-4 font-medium text-slate-300">${specLabelHtml(row.label)}</td>`;
+                    modelEntries.forEach(function (entries) {
+                        const display = formatSpecValue(entries[row.id], currentUnit);
+                        html += `<td class="p-4 text-center text-[#f97316] font-semibold">${escapeHtml(display)}</td>`;
+                    });
+                    html += `</tr>`;
+                });
+            });
 
-    updateUnitButtons();
-}
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+            updateUnitButtons();
+        }
 
         function switchUnit(unit) {
             currentUnit = unit;
             updateUnitButtons();
 
-            // Re-render comparison if visible
             if (!document.getElementById('comparison-results').classList.contains('hidden')) {
                 renderComparisonTable();
             }
