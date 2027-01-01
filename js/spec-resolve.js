@@ -232,6 +232,97 @@
         return String(resolved.value);
     }
 
+    function formatPlainNumber(value, canonicalKey) {
+        const numeric = parseNumeric(value);
+        if (numeric == null) return String(value);
+        const key = String(canonicalKey || '').toLowerCase();
+        if (key === 'year' || /(^|_)(year|id|serial)(_|$)/.test(key)) return String(numeric);
+        return String(numeric);
+    }
+
+    function isForklift(model) {
+        return !!(model && model.subcategory && String(model.subcategory).indexOf('Forklift') !== -1);
+    }
+
+    function resolvedNumber(model, canonicalKey) {
+        const resolved = resolve(model, canonicalKey);
+        if (!resolved) return null;
+        return parseNumeric(resolved.value);
+    }
+
+    function lengthToForkFaceIn(model) {
+        const direct = resolvedNumber(model, 'length_to_fork_face_in');
+        if (direct != null) return direct;
+        if (!isForklift(model)) return null;
+        const cardLength = parseNumeric(model && model.dimension_length);
+        if (cardLength != null) return cardLength;
+        return resolvedNumber(model, 'overall_length_in');
+    }
+
+    function overallLengthWithForksIn(model) {
+        const direct = resolvedNumber(model, 'overall_length_with_forks_in');
+        if (direct != null) return direct;
+        if (!isForklift(model)) return null;
+        const cardLength = parseNumeric(model && model.dimension_length);
+        const overall = resolvedNumber(model, 'overall_length_in');
+        if (overall != null && cardLength != null && (overall - cardLength) >= 8) return overall;
+        return null;
+    }
+
+    function pageSizeFromQuery() {
+        try {
+            const params = new URLSearchParams(global.location && global.location.search ? global.location.search : '');
+            const requested = Number(params.get('pageSize'));
+            if (Number.isFinite(requested) && requested >= 1 && requested <= 1000) return Math.floor(requested);
+        } catch (error) {}
+        return 1000;
+    }
+
+    async function fetchAll(queryFactory, pageSize) {
+        const size = pageSize || pageSizeFromQuery();
+        let from = 0;
+        const all = [];
+        while (true) {
+            const result = await queryFactory(from, from + size - 1);
+            if (result && result.error) throw result.error;
+            const data = result && result.data ? result.data : [];
+            for (let i = 0; i < data.length; i++) all.push(data[i]);
+            if (data.length < size) break;
+            from += size;
+        }
+        return all;
+    }
+
+    function syntheticLengthRow(model, key, label, value) {
+        return {
+            key: key,
+            value: value,
+            unit: 'in',
+            path: 'derived.' + key,
+            label: label,
+            section: 'Dimensions'
+        };
+    }
+
+    function applyForkliftLengths(model, rows) {
+        if (!isForklift(model)) return rows;
+        const face = lengthToForkFaceIn(model);
+        const withForks = overallLengthWithForksIn(model);
+        const next = rows.filter(function (row) {
+            if (row.key !== 'overall_length_in') return true;
+            const value = parseNumeric(row.value);
+            if (value == null) return true;
+            if (face != null && Math.abs(value - face) < 0.15) return false;
+            if (withForks != null && Math.abs(value - withForks) < 0.15) return false;
+            return true;
+        });
+        const hasFace = next.some(function (row) { return row.key === 'length_to_fork_face_in'; });
+        const hasWithForks = next.some(function (row) { return row.key === 'overall_length_with_forks_in'; });
+        if (face != null && !hasFace) next.push(syntheticLengthRow(model, 'length_to_fork_face_in', 'Length to Fork Face', face));
+        if (withForks != null && !hasWithForks) next.push(syntheticLengthRow(model, 'overall_length_with_forks_in', 'Overall Length (with Forks)', withForks));
+        return next;
+    }
+
     function listResolvedSpecs(model) {
         const rows = [];
         const seenPaths = {};
@@ -259,7 +350,7 @@
         const dimensions = model && model.dimensions && typeof model.dimensions === 'object' ? model.dimensions : {};
         Object.keys(specs).forEach(function (key) { addUnknown('specs.' + key, key, specs[key]); });
         Object.keys(dimensions).forEach(function (key) { addUnknown('dimensions.' + key, key, dimensions[key]); });
-        return rows;
+        return applyForkliftLengths(model, rows);
     }
 
     function displayValue(resolved) {
@@ -267,6 +358,26 @@
         const value = resolved.value;
         if (typeof value === 'boolean') return value ? 'Yes' : 'No';
         return String(value);
+    }
+
+    function inchText(value) {
+        return value == null ? '—' : String(value);
+    }
+
+    function materialHandlingDimensionsHtml(model) {
+        const cells = [];
+        if (isForklift(model)) {
+            cells.push(['Length to Fork Face', lengthToForkFaceIn(model)]);
+            cells.push(['Overall Length (with Forks)', overallLengthWithForksIn(model)]);
+        } else {
+            cells.push(['Overall Length', resolvedNumber(model, 'overall_length_in')]);
+        }
+        cells.push(['Overall Width', resolvedNumber(model, 'overall_width_in')]);
+        cells.push(['Overall Height', resolvedNumber(model, 'overall_height_in')]);
+        const cols = cells.length > 3 ? 'md:grid-cols-4' : 'md:grid-cols-3';
+        return '<div class="grid grid-cols-1 ' + cols + ' gap-6">' + cells.map(function (cell) {
+            return '<div><div class="text-xs text-slate-400">' + escapeHtml(cell[0]) + '</div><div class="text-3xl font-bold text-[#f97316] mt-1">' + escapeHtml(inchText(cell[1])) + '</div><div class="text-xs text-slate-500">in</div></div>';
+        }).join('') + '</div>';
     }
 
     function specListHtml(model, rowClass) {
@@ -290,6 +401,13 @@
         listResolvedSpecs: listResolvedSpecs,
         specListHtml: specListHtml,
         escapeHtml: escapeHtml,
+        isForklift: isForklift,
+        lengthToForkFaceIn: lengthToForkFaceIn,
+        overallLengthWithForksIn: overallLengthWithForksIn,
+        fetchAll: fetchAll,
+        pageSizeFromQuery: pageSizeFromQuery,
+        formatPlainNumber: formatPlainNumber,
+        materialHandlingDimensionsHtml: materialHandlingDimensionsHtml,
         isReady: function () { return !!dictionary; }
     };
 })(window);

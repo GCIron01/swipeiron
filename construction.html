@@ -294,15 +294,15 @@
             countEl.innerHTML = 'Loading construction equipment...';
 
             try {
-                const { data, error } = await supabaseClient
-                    .from('equipment_models')
-                    .select('*')
-                    .eq('category', 'Construction')
-                    .order('brand', { ascending: true });
-
-                if (error) throw error;
-
-                equipmentDatabase = data || [];
+                equipmentDatabase = await SwipeIronSpecs.fetchAll(function (from, to) {
+                    return supabaseClient
+                        .from('equipment_models')
+                        .select('*')
+                        .eq('category', 'Construction')
+                        .order('brand', { ascending: true })
+                        .order('id', { ascending: true })
+                        .range(from, to);
+                });
                 filteredData = [...equipmentDatabase];
 
                 renderFilters();

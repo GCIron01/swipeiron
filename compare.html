@@ -509,10 +509,38 @@
             return chosenPool[0];
         }
 
+        function dictionaryEntry(spec, value, unit) {
+            return {
+                key: spec.canonical_key,
+                value: value,
+                unit: unit,
+                label: spec.label,
+                section: spec.section,
+                displayOrder: spec.display_order || 9999,
+                fromDictionary: true
+            };
+        }
+
         function collectDictionaryEntries(model) {
             const entries = {};
             dictionarySpecs.forEach(function (spec) {
                 if (!spec || spec.hidden) return;
+                if (window.SwipeIronSpecs && SwipeIronSpecs.isReady()) {
+                    const resolved = SwipeIronSpecs.resolve(model, spec.canonical_key);
+                    if (!resolved) return;
+                    const canonicalUnit = normalizeUnit(spec.unit);
+                    let value = resolved.value;
+                    let unit = canonicalUnit;
+                    const numeric = parseNumeric(value);
+                    if (numeric != null && canonicalUnit) {
+                        value = numeric;
+                        unit = canonicalUnit;
+                    } else if (canonicalUnit && numeric == null) {
+                        unit = null;
+                    }
+                    entries[spec.canonical_key] = dictionaryEntry(spec, value, unit);
+                    return;
+                }
                 const member = pickDictionaryMember(model, spec);
                 if (!member) return;
                 const raw = flattenDisplayValue(readMemberValue(model, member.path));
@@ -527,15 +555,7 @@
                 } else if (canonicalUnit && numeric == null) {
                     unit = null;
                 }
-                entries[spec.canonical_key] = {
-                    key: spec.canonical_key,
-                    value: value,
-                    unit: unit,
-                    label: spec.label,
-                    section: spec.section,
-                    displayOrder: spec.display_order || 9999,
-                    fromDictionary: true
-                };
+                entries[spec.canonical_key] = dictionaryEntry(spec, value, unit);
             });
             return entries;
         }
@@ -771,8 +791,16 @@
             return { value: n, unit: unit };
         }
 
-        function formatNumber(value, unit) {
+        function isIdLikeEntry(entry) {
+            if (!entry) return false;
+            if (entry.unit === 'year') return true;
+            const key = String(entry.key || '').toLowerCase();
+            return key === 'year' || /(^|_)(year|id|serial)(_|$)/.test(key);
+        }
+
+        function formatNumber(value, unit, entry) {
             if (!Number.isFinite(value)) return String(value);
+            if (unit === 'year' || isIdLikeEntry(entry)) return String(Math.round(value));
             let digits = 0;
             const abs = Math.abs(value);
             if (unit === 'm' || unit === 'm3' || unit === 'kn') digits = abs >= 10 ? 2 : 2;
@@ -787,6 +815,7 @@
 
         function displayUnitLabel(unit, system) {
             if (!unit) return '';
+            if (unit === 'year') return '';
             if (unit === 'kn') return 'kN';
             if (unit === 'kpa') return 'kPa';
             if (unit === 'm3') return 'm³';
@@ -794,7 +823,8 @@
             if (unit === 'cm3') return 'cm³';
             if (unit === 'mpm') return 'm/min';
             const labels = UNIT_LABELS[system] || UNIT_LABELS.us;
-            return labels[unit] || unit;
+            if (Object.prototype.hasOwnProperty.call(labels, unit)) return labels[unit];
+            return unit;
         }
 
         function formatSpecValue(entry, system) {
@@ -802,12 +832,13 @@
             const raw = entry.value;
             if (typeof raw === 'boolean') return raw ? 'Yes' : 'No';
             const numeric = parseNumeric(raw);
+            // Stored 0 is a real value, including inside turning radius on pivot-steer scissors.
             if (numeric == null || !entry.unit) {
                 return String(raw);
             }
             const converted = convertValue(numeric, entry.unit, system);
             const label = displayUnitLabel(converted.unit, system);
-            const numberText = formatNumber(converted.value, converted.unit);
+            const numberText = formatNumber(converted.value, converted.unit, entry);
             if (!label) return numberText;
             if (label === '%') return numberText + '%';
             return numberText + ' ' + label;
@@ -967,12 +998,127 @@
             return collectModelEntries(model);
         }
 
+        function numericClose(a, b, tolerance) {
+            const left = parseNumeric(a);
+            const right = parseNumeric(b);
+            if (left == null || right == null) return false;
+            return Math.abs(left - right) <= (tolerance == null ? 0.15 : tolerance);
+        }
+
+        function dictionarySpec(canonicalKey) {
+            for (let i = 0; i < dictionarySpecs.length; i++) {
+                if (dictionarySpecs[i].canonical_key === canonicalKey) return dictionarySpecs[i];
+            }
+            return null;
+        }
+
+        function copyAsSpec(entry, canonicalKey) {
+            const spec = dictionarySpec(canonicalKey);
+            if (!spec || !entry) return entry;
+            return dictionaryEntry(spec, entry.value, normalizeUnit(spec.unit) || entry.unit);
+        }
+
+        function isLoaderCapacityMachine(model) {
+            const subcategory = String(model && model.subcategory || '');
+            return /compact track loader|skid steer/i.test(subcategory);
+        }
+
+        function classifyUnspecifiedRoc(model, entries) {
+            if (!isLoaderCapacityMachine(model) || !entries.rated_operating_capacity_lbs) return;
+            const unspecified = parseNumeric(entries.rated_operating_capacity_lbs.value);
+            const tipping = entries.tipping_load_lbs ? parseNumeric(entries.tipping_load_lbs.value) : null;
+            if (unspecified == null) return;
+            const matches35 = entries.rated_operating_capacity_35_lbs && numericClose(unspecified, entries.rated_operating_capacity_35_lbs.value, 1);
+            const matches50 = entries.rated_operating_capacity_50_lbs && numericClose(unspecified, entries.rated_operating_capacity_50_lbs.value, 1);
+            if (matches35 || matches50) {
+                delete entries.rated_operating_capacity_lbs;
+                return;
+            }
+            if (tipping == null || tipping === 0) return;
+            const ratio = unspecified / tipping;
+            if (!entries.rated_operating_capacity_35_lbs && ratio >= 0.33 && ratio <= 0.37) {
+                entries.rated_operating_capacity_35_lbs = copyAsSpec(entries.rated_operating_capacity_lbs, 'rated_operating_capacity_35_lbs');
+                delete entries.rated_operating_capacity_lbs;
+            } else if (!entries.rated_operating_capacity_50_lbs && ratio >= 0.48 && ratio <= 0.52) {
+                entries.rated_operating_capacity_50_lbs = copyAsSpec(entries.rated_operating_capacity_lbs, 'rated_operating_capacity_50_lbs');
+                delete entries.rated_operating_capacity_lbs;
+            }
+        }
+
+        function applyForkliftCompareLengths(model, entries) {
+            if (!window.SwipeIronSpecs || !SwipeIronSpecs.isForklift(model)) return;
+            const face = SwipeIronSpecs.lengthToForkFaceIn(model);
+            const withForks = SwipeIronSpecs.overallLengthWithForksIn(model);
+            const faceSpec = dictionarySpec('length_to_fork_face_in');
+            const forksSpec = dictionarySpec('overall_length_with_forks_in');
+            if (face != null && faceSpec && !entries.length_to_fork_face_in) {
+                entries.length_to_fork_face_in = dictionaryEntry(faceSpec, face, 'in');
+            }
+            if (withForks != null && forksSpec && !entries.overall_length_with_forks_in) {
+                entries.overall_length_with_forks_in = dictionaryEntry(forksSpec, withForks, 'in');
+            }
+            if (entries.overall_length_in) {
+                const overall = parseNumeric(entries.overall_length_in.value);
+                if (overall != null && ((face != null && numericClose(overall, face)) || (withForks != null && numericClose(overall, withForks)))) {
+                    delete entries.overall_length_in;
+                }
+            }
+        }
+
+        function alignUnknownUnits(modelEntries) {
+            const rowUnits = {};
+            modelEntries.forEach(function (entries) {
+                Object.keys(entries).forEach(function (id) {
+                    const item = entries[id];
+                    if (!item || item.fromDictionary || !item.unit) return;
+                    if (!rowUnits[id]) rowUnits[id] = [];
+                    if (rowUnits[id].indexOf(item.unit) === -1) rowUnits[id].push(item.unit);
+                });
+            });
+            modelEntries.forEach(function (entries) {
+                Object.keys(entries).forEach(function (id) {
+                    const item = entries[id];
+                    const units = rowUnits[id];
+                    if (!item || item.fromDictionary || !units || units.length < 2) return;
+                    const preferred = units.filter(function (unit) { return US_UNITS.has(unit); })[0] || units[0];
+                    const numeric = parseNumeric(item.value);
+                    if (numeric == null || !item.unit || item.unit === preferred) return;
+                    item.value = convertBetweenUnits(numeric, item.unit, preferred);
+                    item.unit = preferred;
+                });
+            });
+        }
+
+        function postProcessCompareEntries(models, modelEntries) {
+            modelEntries.forEach(function (entries, index) {
+                const model = models[index];
+                if (entries.stowed_height_in && entries.overall_height_in && numericClose(entries.stowed_height_in.value, entries.overall_height_in.value, 0.25)) {
+                    delete entries.stowed_height_in;
+                }
+                const genericSpeed = entries.drive_speed_mph;
+                const stowedSpeed = entries.drive_speed_stowed_mph;
+                if (genericSpeed && stowedSpeed && numericClose(genericSpeed.value, stowedSpeed.value, 0.05)) {
+                    delete entries.drive_speed_mph;
+                } else if (genericSpeed && !stowedSpeed) {
+                    entries.drive_speed_stowed_mph = copyAsSpec(genericSpeed, 'drive_speed_stowed_mph');
+                    delete entries.drive_speed_mph;
+                }
+                classifyUnspecifiedRoc(model, entries);
+                applyForkliftCompareLengths(model, entries);
+            });
+            alignUnknownUnits(modelEntries);
+            return modelEntries;
+        }
+
         function renderComparisonTable() {
             const container = document.getElementById('comparison-table-container');
             const usingDictionary = !!(specDictionary && dictionarySpecs.length);
-            const modelEntries = usingDictionary
-                ? compareList.map(collectCompareEntries)
-                : alignComparisonEntries(compareList.map(collectModelEntries));
+            const modelEntries = postProcessCompareEntries(
+                compareList,
+                usingDictionary
+                    ? compareList.map(collectCompareEntries)
+                    : alignComparisonEntries(compareList.map(collectModelEntries))
+            );
             const rowMap = {};
 
             modelEntries.forEach(function (entries) {
