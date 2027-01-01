@@ -260,9 +260,9 @@
         filteredData.forEach(function (model) {
             const specs = model.specs || {};
             const subcategory = model.subcategory || '';
-            let weight = specs.operating_weight_lbs || 0;
-            let platformHeight = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-            let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
+            let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
+            let platformHeight = SwipeIronSpecs.number(model, 'platform_height_ft');
+            let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
 
             if (currentUnit === 'metric') {
                 weight = Math.round(weight * 0.4536);
@@ -339,9 +339,9 @@
         const subcategory = model.subcategory || '';
         const container = document.getElementById('brand-main');
 
-        let height = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-        let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
-        let weight = specs.operating_weight_lbs || 0;
+        let height = SwipeIronSpecs.number(model, 'platform_height_ft');
+        let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
+        let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
         if (currentUnit === 'metric') {
             height = height > 0 ? (height * 0.3048).toFixed(1) : 0;
             capacity = capacity > 0 ? Math.round(capacity * 0.4536) : 0;
@@ -352,9 +352,9 @@
         const cUnit = currentUnit === 'us' ? 'lbs' : 'kg';
         const wUnit = currentUnit === 'us' ? 'lbs' : 'kg';
 
-        let overallLength = model.dimensions && model.dimensions.overall_length_in || 0;
-        let overallWidth = model.dimensions && model.dimensions.overall_width_in || 0;
-        let overallHeight = model.dimensions && model.dimensions.overall_height_in || 0;
+        let overallLength = SwipeIronSpecs.number(model, 'overall_length_in');
+        let overallWidth = SwipeIronSpecs.number(model, 'overall_width_in');
+        let overallHeight = SwipeIronSpecs.number(model, 'overall_height_in');
         let dimUnit = currentUnit === 'us' ? 'in' : 'cm';
         if (currentUnit === 'metric') {
             overallLength = overallLength > 0 ? Math.round(overallLength * 2.54) : 0;
@@ -362,18 +362,7 @@
             overallHeight = overallHeight > 0 ? Math.round(overallHeight * 2.54) : 0;
         }
 
-        const specRows = Object.entries(specs).map(function (entry) {
-            const key = entry[0];
-            const value = entry[1];
-            if (key === 'notes') return '';
-            const label = key.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-            return `
-                <div class="flex justify-between border-b border-slate-700 pb-2 gap-4">
-                    <span class="text-slate-400">${specLabelHtml(label)}</span>
-                    <span class="font-medium text-white text-right">${escapeHtml(value)}</span>
-                </div>
-            `;
-        }).join('');
+        const specRows = SwipeIronSpecs.specListHtml(model, 'flex justify-between border-b border-slate-700 pb-2 gap-4');
 
         container.innerHTML = `
             <div class="max-w-5xl mx-auto">
@@ -695,9 +684,9 @@
     function aerialCardHtml(model) {
         const specs = model.specs || {};
         const subcategory = model.subcategory || '';
-        let weight = specs.operating_weight_lbs || 0;
-        let platformHeight = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-        let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
+        let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
+        let platformHeight = SwipeIronSpecs.number(model, 'platform_height_ft');
+        let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
         if (currentUnit === 'metric') {
             weight = Math.round(weight * 0.4536);
             platformHeight = platformHeight > 0 ? (platformHeight * 0.3048).toFixed(1) : 0;
@@ -801,14 +790,14 @@
         return 'text-2xl font-bold text-[#f97316]';
     }
 
-    function getWheelLoaderBucketCapacityText(specs) {
-        const raw = specs ? specs.bucket_capacity_cu_yd : null;
+    function getWheelLoaderBucketCapacityText(model) {
+        const raw = model ? (SwipeIronSpecs.resolve(model, 'bucket_capacity_cy') || {}).value : null;
         if (raw === null || raw === undefined) return '';
         return String(raw).trim();
     }
 
-    function getWheelLoaderBucketCapacityCardParts(specs) {
-        const text = getWheelLoaderBucketCapacityText(specs) || '—';
+    function getWheelLoaderBucketCapacityCardParts(model) {
+        const text = getWheelLoaderBucketCapacityText(model) || '—';
         if (text === '—') return { value: '—', unit: '' };
         const match = text.match(/^(.*?)\s+(cu\.?\s*yd)$/i);
         if (match) return { value: match[1].trim(), unit: match[2] };
@@ -824,10 +813,10 @@
         const isDozer = isDozerSubcategory(subcategory);
         const isBackhoe = isBackhoeSubcategory(subcategory);
         const isWheelLoader = isWheelLoaderSubcategory(subcategory);
-        let weight = specs.operating_weight_lbs || 0;
-        let hp = specs.gross_hp || specs.net_hp || 0;
-        let capacity = specs.rated_operating_capacity_lbs || specs.rated_operating_capacity_35_lbs || 0;
-        let digDepth = specs.max_dig_depth_ft || 0;
+        let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
+        let hp = SwipeIronSpecs.firstNumber(model, ['gross_hp', 'net_hp']);
+        let capacity = SwipeIronSpecs.firstNumber(model, ['rated_operating_capacity_lbs', 'rated_operating_capacity_35_lbs']);
+        let digDepth = SwipeIronSpecs.number(model, 'max_dig_depth_ft');
         if (currentUnit === 'metric') {
             weight = Math.round(weight * 0.4536);
             capacity = Math.round(capacity * 0.4536);
@@ -837,8 +826,8 @@
         if (isRoller) {
             statsHTML = `<div class="grid grid-cols-3 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
-                <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">${formatDrumSizeCard(specs.drum_width_in)}</div></div>
-                <div><div class="text-xs text-slate-500">Type</div><div class="${rollerTypeCardClass(specs.roller_type)}">${formatRollerTypeCard(specs.roller_type)}</div></div>
+                <div><div class="text-xs text-slate-500">Drum Size</div><div class="text-2xl font-bold text-[#f97316]">${formatDrumSizeCard(SwipeIronSpecs.number(model, 'drum_width_in'))}</div></div>
+                <div><div class="text-xs text-slate-500">Type</div><div class="${rollerTypeCardClass(SwipeIronSpecs.text(model, 'roller_type'))}">${formatRollerTypeCard(SwipeIronSpecs.text(model, 'roller_type'))}</div></div>
             </div>`;
         } else if (isDozer) {
             statsHTML = `<div class="grid grid-cols-2 gap-4 text-center mt-6">
@@ -864,7 +853,7 @@
                 <div><div class="text-xs text-slate-500">Gross Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
             </div>`;
         } else if (isWheelLoader) {
-            const bucketParts = getWheelLoaderBucketCapacityCardParts(specs);
+            const bucketParts = getWheelLoaderBucketCapacityCardParts(model);
             statsHTML = `<div class="grid grid-cols-2 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                 <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
@@ -908,8 +897,8 @@
         const rotatingBadge = isRotating ? '<span class="px-3 py-1 rounded-full text-xs font-semibold bg-violet-600 text-white flex items-center gap-1"><i class="fa-solid fa-sync fa-spin-pulse"></i> 360°</span>' : '';
         let statsHTML = '';
         if (isForklift) {
-            let capacity = specs.rated_capacity_lbs || 0;
-            const tireType = specs.tire_type || '—';
+            let capacity = SwipeIronSpecs.number(model, 'rated_capacity_lbs');
+            const tireType = SwipeIronSpecs.text(model, 'tire_type', '—');
             const power = model.power_source || '—';
             if (currentUnit === 'metric') capacity = Math.round(capacity * 0.4536);
             statsHTML = `<div class="grid grid-cols-3 gap-4 text-center mt-6">
@@ -918,9 +907,9 @@
                 <div><div class="text-xs text-slate-500">Power</div><div class="text-2xl font-bold text-[#f97316]">${escapeHtml(power)}</div></div>
             </div>`;
         } else {
-            let weight = specs.operating_weight_lbs || 0;
-            let liftHeight = specs.max_lift_height_ft || 0;
-            let capacity = specs.rated_capacity_lbs || 0;
+            let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
+            let liftHeight = SwipeIronSpecs.number(model, 'max_lift_height_ft');
+            let capacity = SwipeIronSpecs.number(model, 'rated_capacity_lbs');
             if (currentUnit === 'metric') {
                 weight = Math.round(weight * 0.4536);
                 liftHeight = liftHeight > 0 ? (liftHeight * 0.3048).toFixed(1) : 0;
@@ -960,40 +949,12 @@
         return `<div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">${specLabelHtml(label)}</div><div class="${valueClass}">${display}</div><div class="text-xs text-slate-500">${escapeHtml(unit)}</div></div>`;
     }
 
-    function renderConstructionSpecRows(specs) {
-        let html = '';
-        const priorityKeys = ['gross_hp', 'net_hp', 'operating_weight_lbs', 'rated_operating_capacity_lbs', 'tipping_load_lbs', 'max_dig_depth_ft', 'bucket_breakout_force_lbs', 'lift_arm_breakout_force_lbs', 'bucket_capacity_cu_yd', 'engine_model', 'fuel_type'];
-        priorityKeys.forEach(function (key) {
-            if (specs[key]) {
-                const label = key === 'bucket_capacity_cu_yd' ? 'Bucket Capacity' : key.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-                html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${specLabelHtml(label)}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
-            }
-        });
-        Object.keys(specs).forEach(function (key) {
-            if (!priorityKeys.includes(key) && specs[key]) {
-                const label = key === 'bucket_capacity_cu_yd' ? 'Bucket Capacity' : key.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-                html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${specLabelHtml(label)}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
-            }
-        });
-        return html || '<p class="text-slate-400">No additional specifications available.</p>';
+    function renderConstructionSpecRows(model) {
+        return SwipeIronSpecs.specListHtml(model);
     }
 
-    function renderMaterialHandlingSpecRows(specs) {
-        let html = '';
-        const priorityKeys = ['max_lift_height_ft', 'rated_capacity_lbs', 'operating_weight_lbs', 'gross_hp', 'net_hp', 'engine_model', 'fuel_type'];
-        priorityKeys.forEach(function (key) {
-            if (specs[key]) {
-                const label = key.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-                html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${specLabelHtml(label)}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
-            }
-        });
-        Object.keys(specs).forEach(function (key) {
-            if (!priorityKeys.includes(key) && specs[key]) {
-                const label = key.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-                html += `<div class="flex justify-between py-2 border-b border-slate-800"><span class="text-slate-400">${specLabelHtml(label)}</span><span class="font-medium text-white">${escapeHtml(specs[key])}</span></div>`;
-            }
-        });
-        return html || '<p class="text-slate-400">No additional specifications available.</p>';
+    function renderMaterialHandlingSpecRows(model) {
+        return SwipeIronSpecs.specListHtml(model);
     }
 
     function showConstructionDetail(model) {
@@ -1005,14 +966,14 @@
         const isDozer = isDozerSubcategory(subcategory);
         const isBackhoe = isBackhoeSubcategory(subcategory);
         const isWheelLoader = isWheelLoaderSubcategory(subcategory);
-        const hpValue = specs.net_hp || specs.gross_hp || null;
-        const hpLabel = specs.net_hp ? 'Net Power' : (specs.gross_hp ? 'Gross Power' : 'Horsepower');
+        const hpValue = SwipeIronSpecs.resolve(model, 'net_hp') ? SwipeIronSpecs.number(model, 'net_hp') : (SwipeIronSpecs.resolve(model, 'gross_hp') ? SwipeIronSpecs.number(model, 'gross_hp') : null);
+        const hpLabel = SwipeIronSpecs.resolve(model, 'net_hp') ? 'Net Power' : (SwipeIronSpecs.resolve(model, 'gross_hp') ? 'Gross Power' : 'Horsepower');
         let quickStatsHTML = '';
         if (isRoller) {
             const rollerWeight = formatStoredWeight(model.keyattribute_weight);
             const weightUnit = rollerWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs');
-            const drumSize = formatDrumSize(specs.drum_width_in);
-            quickStatsHTML = createRollerQuickStat('Weight', rollerWeight, weightUnit) + createRollerQuickStat('Drum Size', drumSize.value, drumSize.unit) + createRollerQuickStat('Type', formatRollerType(specs.roller_type), '');
+            const drumSize = formatDrumSize(SwipeIronSpecs.number(model, 'drum_width_in'));
+            quickStatsHTML = createRollerQuickStat('Weight', rollerWeight, weightUnit) + createRollerQuickStat('Drum Size', drumSize.value, drumSize.unit) + createRollerQuickStat('Type', formatRollerType(SwipeIronSpecs.text(model, 'roller_type')), '');
         } else if (isDozer) {
             const dozerWeight = formatStoredWeight(model.keyattribute_weight);
             const dozerHp = formatStoredNumber(model.keyattribute_hp);
@@ -1022,17 +983,17 @@
             const backhoeHp = formatStoredNumber(model.keyattribute_hp);
             quickStatsHTML = createRollerQuickStat('Weight', backhoeWeight, backhoeWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs')) + createRollerQuickStat('Dig Depth', '—', '') + createRollerQuickStat('HP', backhoeHp, backhoeHp === '—' ? '' : 'hp');
         } else if (isExcavator) {
-            quickStatsHTML = createQuickStat('Operating Weight', specs.operating_weight_lbs, 'lbs') + createQuickStat('Max Dig Depth', specs.max_dig_depth_ft, 'ft') + createQuickStat(hpLabel, hpValue, 'hp');
+            quickStatsHTML = createQuickStat('Operating Weight', SwipeIronSpecs.number(model, 'operating_weight_lbs') || undefined, 'lbs') + createQuickStat('Max Dig Depth', SwipeIronSpecs.number(model, 'max_dig_depth_ft') || undefined, 'ft') + createQuickStat(hpLabel, hpValue, 'hp');
         } else if (isSkidOrCTL) {
-            quickStatsHTML = createQuickStat('Operating Weight', specs.operating_weight_lbs, 'lbs') + createQuickStat('Operating Capacity', specs.rated_operating_capacity_lbs || specs.rated_operating_capacity_35_lbs, 'lbs') + createQuickStat(hpLabel, hpValue, 'hp');
+            quickStatsHTML = createQuickStat('Operating Weight', SwipeIronSpecs.number(model, 'operating_weight_lbs') || undefined, 'lbs') + createQuickStat('Operating Capacity', SwipeIronSpecs.firstNumber(model, ['rated_operating_capacity_lbs', 'rated_operating_capacity_35_lbs']), 'lbs') + createQuickStat(hpLabel, hpValue, 'hp');
         } else if (isWheelLoader) {
-            const bucket = getWheelLoaderBucketCapacityText(specs) || '—';
-            quickStatsHTML = createQuickStat('Operating Weight', specs.operating_weight_lbs, 'lbs') + createQuickStat(hpLabel, hpValue, 'hp') + `<div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Bucket Capacity</div><div class="text-3xl font-bold text-[#f97316] mt-1 break-words">${escapeHtml(bucket)}</div></div>`;
+            const bucket = getWheelLoaderBucketCapacityText(model) || '—';
+            quickStatsHTML = createQuickStat('Operating Weight', SwipeIronSpecs.number(model, 'operating_weight_lbs') || undefined, 'lbs') + createQuickStat(hpLabel, hpValue, 'hp') + `<div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Bucket Capacity</div><div class="text-3xl font-bold text-[#f97316] mt-1 break-words">${escapeHtml(bucket)}</div></div>`;
         } else {
-            quickStatsHTML = createQuickStat('Operating Weight', specs.operating_weight_lbs, 'lbs') + createQuickStat(hpLabel, hpValue, 'hp') + createQuickStat('Capacity', specs.rated_operating_capacity_lbs, 'lbs');
+            quickStatsHTML = createQuickStat('Operating Weight', SwipeIronSpecs.number(model, 'operating_weight_lbs') || undefined, 'lbs') + createQuickStat(hpLabel, hpValue, 'hp') + createQuickStat('Capacity', SwipeIronSpecs.number(model, 'rated_operating_capacity_lbs') || undefined, 'lbs');
         }
         const dimensions = model.dimensions || {};
-        openDetailModal(model, constructionPowerBadge(subcategory, true), quickStatsHTML, renderConstructionSpecRows(specs), dimensions, false);
+        openDetailModal(model, constructionPowerBadge(subcategory, true), quickStatsHTML, renderConstructionSpecRows(model), dimensions, false);
     }
 
     function showMaterialHandlingDetail(model) {
@@ -1048,22 +1009,22 @@
         let quickStatsHTML = '';
         if (isForklift) {
             quickStatsHTML = `
-                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Capacity</div><div class="text-3xl font-bold text-[#f97316] mt-1">${Number(specs.rated_capacity_lbs || 0).toLocaleString()}</div><div class="text-xs text-slate-500">lbs</div></div>
-                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Tire Type</div><div class="text-3xl font-bold text-[#f97316] mt-1">${escapeHtml(specs.tire_type || '—')}</div></div>
+                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Capacity</div><div class="text-3xl font-bold text-[#f97316] mt-1">${Number(SwipeIronSpecs.number(model, 'rated_capacity_lbs')).toLocaleString()}</div><div class="text-xs text-slate-500">lbs</div></div>
+                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Tire Type</div><div class="text-3xl font-bold text-[#f97316] mt-1">${escapeHtml(SwipeIronSpecs.text(model, 'tire_type', '—'))}</div></div>
                 <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Power</div><div class="text-3xl font-bold text-[#f97316] mt-1">${escapeHtml(model.power_source || '—')}</div></div>`;
         } else {
             quickStatsHTML = `
-                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Max Lift Height</div><div class="text-3xl font-bold text-[#f97316] mt-1">${specs.max_lift_height_ft || '—'}</div><div class="text-xs text-slate-500">ft</div></div>
-                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Capacity</div><div class="text-3xl font-bold text-[#f97316] mt-1">${specs.rated_capacity_lbs || '—'}</div><div class="text-xs text-slate-500">lbs</div></div>
-                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">${specLabelHtml('Operating Weight')}</div><div class="text-3xl font-bold text-[#f97316] mt-1">${specs.operating_weight_lbs || '—'}</div><div class="text-xs text-slate-500">lbs</div></div>`;
+                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Max Lift Height</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'max_lift_height_ft') || undefined || '—'}</div><div class="text-xs text-slate-500">ft</div></div>
+                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">Capacity</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'rated_capacity_lbs') || undefined || '—'}</div><div class="text-xs text-slate-500">lbs</div></div>
+                <div class="bg-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">${specLabelHtml('Operating Weight')}</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'operating_weight_lbs') || undefined || '—'}</div><div class="text-xs text-slate-500">lbs</div></div>`;
         }
-        openDetailModal(model, powerBadge, quickStatsHTML, renderMaterialHandlingSpecRows(specs), model.dimensions || {}, true);
+        openDetailModal(model, powerBadge, quickStatsHTML, renderMaterialHandlingSpecRows(model), model.dimensions || {}, true);
     }
 
     function openDetailModal(model, powerBadge, quickStatsHTML, specRows, dimensions, materialHandling) {
         const existing = document.querySelector('.brand-detail-modal');
         if (existing) existing.remove();
-        const hasDimensions = dimensions.overall_length_in || dimensions.overall_width_in || dimensions.overall_height_in;
+        const hasDimensions = SwipeIronSpecs.number(model, 'overall_length_in') || SwipeIronSpecs.number(model, 'overall_width_in') || SwipeIronSpecs.number(model, 'overall_height_in');
         const modal = document.createElement('div');
         modal.className = 'brand-detail-modal fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-4';
         modal.innerHTML = `
@@ -1086,9 +1047,9 @@
                     <h3 class="text-xl font-semibold mb-4 text-slate-300 flex items-center gap-2">Dimensions ${dimensionsInfoMarkup()}</h3>
                     <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 mb-8">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div><div class="text-xs text-slate-400">Overall Length${materialHandling ? ' <span class="text-orange-400">*</span>' : ''}</div><div class="text-3xl font-bold text-[#f97316] mt-1">${dimensions.overall_length_in || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
-                            <div><div class="text-xs text-slate-400">Overall Width</div><div class="text-3xl font-bold text-[#f97316] mt-1">${dimensions.overall_width_in || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
-                            <div><div class="text-xs text-slate-400">Overall Height</div><div class="text-3xl font-bold text-[#f97316] mt-1">${dimensions.overall_height_in || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
+                            <div><div class="text-xs text-slate-400">Overall Length${materialHandling ? ' <span class="text-orange-400">*</span>' : ''}</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_length_in') || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
+                            <div><div class="text-xs text-slate-400">Overall Width</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_width_in') || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
+                            <div><div class="text-xs text-slate-400">Overall Height</div><div class="text-3xl font-bold text-[#f97316] mt-1">${SwipeIronSpecs.number(model, 'overall_height_in') || (materialHandling ? '—' : 0)}</div><div class="text-xs text-slate-500">in</div></div>
                         </div>
                         ${materialHandling ? '<div class="mt-4 pt-4 border-t border-slate-800"><p class="text-xs text-slate-400"><span class="text-orange-400">*</span> Overall Length does not include forks</p></div>' : ''}
                     </div>` : ''}
@@ -1107,6 +1068,7 @@
     }
 
     async function init() {
+        await SwipeIronSpecs.load();
         initDimensionsInfo();
         await Promise.all([loadBrandModels(), loadGallery()]);
     }
