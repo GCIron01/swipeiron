@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/spec-resolve.js"></script>
     <style>
         body { font-family: 'Inter', system_ui, sans-serif; }
         .equipment-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -384,9 +385,9 @@
                 powerBadge = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-900 text-amber-400 flex items-center gap-1"><i class="fa-solid fa-gas-pump"></i> Engine</span>`;
             }
 
-            let weight = specs.operating_weight_lbs || 0;
-            let platformHeight = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-            let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
+            let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
+            let platformHeight = SwipeIronSpecs.number(model, 'platform_height_ft');
+            let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
 
             if (currentUnit === 'metric') {
                 weight = Math.round(weight * 0.4536);
@@ -402,10 +403,10 @@
                 <div class="flex justify-between items-start mb-4">
                     <div>
                         <div class="flex items-center gap-2 mb-2">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-700 text-slate-200">${subcategory}</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-700 text-slate-200">${SwipeIronSpecs.escapeHtml(subcategory)}</span>
                             ${powerBadge}
                         </div>
-                        <div class="font-bold text-xl">${model.brand} ${model.model}</div>
+                        <div class="font-bold text-xl">${SwipeIronSpecs.escapeHtml(model.brand)} ${SwipeIronSpecs.escapeHtml(model.model)}</div>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-4 text-center mt-6">
@@ -482,9 +483,9 @@
         }
 
         // Quick Stats
-        let height = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-        let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
-        let weight = specs.operating_weight_lbs || 0;
+        let height = SwipeIronSpecs.number(model, 'platform_height_ft');
+        let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
+        let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
 
         if (currentUnit === 'metric') {
             height = height > 0 ? (height * 0.3048).toFixed(1) : 0;
@@ -497,9 +498,9 @@
         const wUnit = currentUnit === 'us' ? 'lbs' : 'kg';
 
         // Dimensions
-        let overallLength = model.dimensions?.overall_length_in || 0;
-        let overallWidth  = model.dimensions?.overall_width_in  || 0;
-        let overallHeight = model.dimensions?.overall_height_in || 0;
+        let overallLength = SwipeIronSpecs.number(model, 'overall_length_in');
+        let overallWidth  = SwipeIronSpecs.number(model, 'overall_width_in');
+        let overallHeight = SwipeIronSpecs.number(model, 'overall_height_in');
 
         let dimUnit = currentUnit === 'us' ? 'in' : 'cm';
         if (currentUnit === 'metric') {
@@ -522,9 +523,9 @@
                     <div class="flex justify-between items-start mb-8">
                         <div>
                             <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-700 text-slate-200 mb-3">
-                                ${subcategory}
+                                ${SwipeIronSpecs.escapeHtml(subcategory)}
                             </div>
-                            <h1 class="text-5xl font-bold tracking-tight">${model.brand} ${model.model}</h1>
+                            <h1 class="text-5xl font-bold tracking-tight">${SwipeIronSpecs.escapeHtml(model.brand)} ${SwipeIronSpecs.escapeHtml(model.model)}</h1>
                         </div>
                         ${powerBadge}
                     </div>
@@ -552,16 +553,7 @@
                     <h3 class="text-xl font-semibold mb-4">Full Specifications</h3>
                     <div class="bg-slate-800 rounded-2xl p-6 mb-10">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                            ${Object.entries(specs).map(([key, value]) => {
-                                if (key === 'notes') return '';
-                                const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                                return `
-                                    <div class="flex justify-between border-b border-slate-700 pb-2">
-                                        <span class="text-slate-400">${specLabelHtml(label)}</span>
-                                        <span class="font-medium text-white">${value}</span>
-                                    </div>
-                                `;
-                            }).join('')}
+                            ${SwipeIronSpecs.specListHtml(model, 'flex justify-between border-b border-slate-700 pb-2')}
                         </div>
                     </div>
 
@@ -594,7 +586,7 @@
                             ${(model.standard_equipment || []).map(item => `
                                 <div class="flex items-start gap-2 py-1">
                                     <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
-                                    <span>${item}</span>
+                                    <span>${SwipeIronSpecs.escapeHtml(item)}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -607,7 +599,7 @@
                             ${(model.options_accessories || []).map(item => `
                                 <div class="flex items-start gap-2 py-1">
                                     <i class="fa-solid fa-plus text-orange-400 mt-1"></i>
-                                    <span>${item}</span>
+                                    <span>${SwipeIronSpecs.escapeHtml(item)}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -621,6 +613,7 @@
 
     async function init() {
         document.getElementById('btn-us').classList.add('bg-slate-700', 'text-white');
+        await SwipeIronSpecs.load();
         await loadAerialEquipment();
     }
 

@@ -261,9 +261,9 @@
         filteredData.forEach(function (model) {
             const specs = model.specs || {};
             const subcategory = model.subcategory || '';
-            let weight = specs.operating_weight_lbs || 0;
-            let platformHeight = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-            let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
+            let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
+            let platformHeight = SwipeIronSpecs.number(model, 'platform_height_ft');
+            let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
 
             if (currentUnit === 'metric') {
                 weight = Math.round(weight * 0.4536);
@@ -338,9 +338,9 @@
         const subcategory = model.subcategory || '';
         const container = document.getElementById('brand-main');
 
-        let height = specs.platform_height_elevated_ft || specs.platform_height_ft || 0;
-        let capacity = specs.platform_capacity_lbs || specs.lift_capacity_lbs || specs.rated_capacity_lbs || 0;
-        let weight = specs.operating_weight_lbs || 0;
+        let height = SwipeIronSpecs.number(model, 'platform_height_ft');
+        let capacity = SwipeIronSpecs.firstNumber(model, ['platform_capacity_lbs', 'rated_capacity_lbs']);
+        let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
         if (currentUnit === 'metric') {
             height = height > 0 ? (height * 0.3048).toFixed(1) : 0;
             capacity = capacity > 0 ? Math.round(capacity * 0.4536) : 0;
@@ -351,9 +351,9 @@
         const cUnit = currentUnit === 'us' ? 'lbs' : 'kg';
         const wUnit = currentUnit === 'us' ? 'lbs' : 'kg';
 
-        let overallLength = model.dimensions && model.dimensions.overall_length_in || 0;
-        let overallWidth = model.dimensions && model.dimensions.overall_width_in || 0;
-        let overallHeight = model.dimensions && model.dimensions.overall_height_in || 0;
+        let overallLength = SwipeIronSpecs.number(model, 'overall_length_in');
+        let overallWidth = SwipeIronSpecs.number(model, 'overall_width_in');
+        let overallHeight = SwipeIronSpecs.number(model, 'overall_height_in');
         let dimUnit = currentUnit === 'us' ? 'in' : 'cm';
         if (currentUnit === 'metric') {
             overallLength = overallLength > 0 ? Math.round(overallLength * 2.54) : 0;
@@ -361,18 +361,7 @@
             overallHeight = overallHeight > 0 ? Math.round(overallHeight * 2.54) : 0;
         }
 
-        const specRows = Object.entries(specs).map(function (entry) {
-            const key = entry[0];
-            const value = entry[1];
-            if (key === 'notes') return '';
-            const label = key.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-            return `
-                <div class="flex justify-between border-b border-slate-700 pb-2 gap-4">
-                    <span class="text-slate-400">${specLabelHtml(label)}</span>
-                    <span class="font-medium text-white text-right">${escapeHtml(value)}</span>
-                </div>
-            `;
-        }).join('');
+        const specRows = SwipeIronSpecs.specListHtml(model, 'flex justify-between border-b border-slate-700 pb-2 gap-4');
 
         container.innerHTML = `
             <div class="max-w-5xl mx-auto">
@@ -565,6 +554,7 @@
     }
 
     async function init() {
+        await SwipeIronSpecs.load();
         initDimensionsInfo();
         await Promise.all([loadBrandModels(), loadGallery()]);
     }

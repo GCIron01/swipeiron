@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/spec-resolve.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
         body { font-family: 'Inter', system_ui, sans-serif; }
@@ -484,6 +485,15 @@
         }
 
         function pickDictionaryMember(model, spec) {
+            if (window.SwipeIronSpecs && SwipeIronSpecs.isReady()) {
+                const resolved = SwipeIronSpecs.resolve(model, spec.canonical_key);
+                if (!resolved) return null;
+                const members = spec.members || [];
+                for (let i = 0; i < members.length; i++) {
+                    if (members[i].path === resolved.path) return members[i];
+                }
+                return { path: resolved.path, unit: spec.unit || null };
+            }
             const members = spec.members || [];
             const usable = members.filter(function (member) {
                 return isUsableValue(readMemberValue(model, member.path));
@@ -1082,6 +1092,7 @@
         }
 
         async function init() {
+            await SwipeIronSpecs.load();
             await loadDictionary();
             await loadData();
         }
