@@ -839,7 +839,7 @@
         } else if (isBackhoe) {
             statsHTML = `<div class="grid grid-cols-3 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
-                <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">—</div></div>
+                <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">${digDepth}</div></div>
                 <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
             </div>`;
         } else if (isExcavator) {
@@ -983,7 +983,8 @@
         } else if (isBackhoe) {
             const backhoeWeight = formatStoredWeight(model.keyattribute_weight);
             const backhoeHp = formatStoredNumber(model.keyattribute_hp);
-            quickStatsHTML = createRollerQuickStat('Weight', backhoeWeight, backhoeWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs')) + createRollerQuickStat('Dig Depth', '—', '') + createRollerQuickStat('HP', backhoeHp, backhoeHp === '—' ? '' : 'hp');
+            const backhoeDigDepth = SwipeIronSpecs.number(model, 'max_dig_depth_ft');
+            quickStatsHTML = createRollerQuickStat('Weight', backhoeWeight, backhoeWeight === '—' ? '' : (currentUnit === 'metric' ? 'kg' : 'lbs')) + createRollerQuickStat('Dig Depth', backhoeDigDepth || '—', backhoeDigDepth ? 'ft' : '') + createRollerQuickStat('HP', backhoeHp, backhoeHp === '—' ? '' : 'hp');
         } else if (isExcavator) {
             quickStatsHTML = createQuickStat('Operating Weight', SwipeIronSpecs.number(model, 'operating_weight_lbs') || undefined, 'lbs') + createQuickStat('Max Dig Depth', SwipeIronSpecs.number(model, 'max_dig_depth_ft') || undefined, 'ft') + createQuickStat(hpLabel, hpValue, 'hp');
         } else if (isSkidOrCTL) {
