@@ -847,6 +847,9 @@
         }
 
         function formatSpecValue(entry, system) {
+            if (window.SwipeIronSpecs && typeof SwipeIronSpecs.formatSpecValue === 'function') {
+                return SwipeIronSpecs.formatSpecValue(entry, system);
+            }
             if (!entry) return '—';
             const raw = entry.value;
             if (typeof raw === 'boolean') return raw ? 'Yes' : 'No';
