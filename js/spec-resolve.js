@@ -261,6 +261,35 @@
         return fallback == null ? 0 : fallback;
     }
 
+    function usableCardHorsepower(value) {
+        const numeric = parseNumeric(value);
+        if (numeric == null || numeric === 0) return null;
+        return numeric;
+    }
+
+    function cardHorsepower(model, canonicalKeys) {
+        const keys = canonicalKeys && canonicalKeys.length
+            ? canonicalKeys
+            : ['keyattribute_hp', 'motor_power_hp', 'net_hp', 'gross_hp'];
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i];
+            if (key === 'keyattribute_hp') {
+                const stored = usableCardHorsepower(model && model.keyattribute_hp);
+                if (stored != null) return stored;
+            }
+            const resolved = resolve(model, key);
+            if (!resolved) continue;
+            const numeric = usableCardHorsepower(resolved.value);
+            if (numeric != null) return numeric;
+        }
+        return null;
+    }
+
+    function formatCardHorsepower(model, canonicalKeys) {
+        const value = cardHorsepower(model, canonicalKeys);
+        return value == null ? '—' : value;
+    }
+
     function text(model, canonicalKey, fallback) {
         const resolved = resolve(model, canonicalKey);
         if (!resolved || !isUsable(resolved.value)) return fallback == null ? '' : fallback;
@@ -572,6 +601,8 @@
         resolve: resolve,
         number: number,
         firstNumber: firstNumber,
+        cardHorsepower: cardHorsepower,
+        formatCardHorsepower: formatCardHorsepower,
         text: text,
         listResolvedSpecs: listResolvedSpecs,
         specListHtml: specListHtml,
