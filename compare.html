@@ -532,8 +532,11 @@
                     let value = resolved.value;
                     let unit = canonicalUnit;
                     const numeric = parseNumeric(value);
+                    const numericList = parseNumericList(value);
                     if (numeric != null && canonicalUnit) {
                         value = numeric;
+                        unit = canonicalUnit;
+                    } else if (numericList && canonicalUnit) {
                         unit = canonicalUnit;
                     } else if (canonicalUnit && numeric == null) {
                         unit = null;
@@ -549,8 +552,11 @@
                 let value = raw;
                 let unit = storedUnit;
                 const numeric = parseNumeric(raw);
+                const numericList = parseNumericList(raw);
                 if (numeric != null && canonicalUnit) {
                     value = convertBetweenUnits(numeric, storedUnit || canonicalUnit, canonicalUnit);
+                    unit = canonicalUnit;
+                } else if (numericList && canonicalUnit) {
                     unit = canonicalUnit;
                 } else if (canonicalUnit && numeric == null) {
                     unit = null;
@@ -600,6 +606,19 @@
                 return Number(value.trim());
             }
             return null;
+        }
+
+        function parseNumericList(value) {
+            if (Array.isArray(value)) {
+                if (!value.length) return null;
+                const nums = value.map(parseNumeric);
+                return nums.every(function (n) { return n != null; }) ? nums : null;
+            }
+            if (typeof value !== 'string' || value.indexOf(',') < 0) return null;
+            const parts = value.split(',').map(function (part) { return part.trim(); }).filter(Boolean);
+            if (parts.length < 2) return null;
+            const nums = parts.map(parseNumeric);
+            return nums.every(function (n) { return n != null; }) ? nums : null;
         }
 
         function findUnitInKey(key) {
@@ -832,6 +851,15 @@
             const raw = entry.value;
             if (typeof raw === 'boolean') return raw ? 'Yes' : 'No';
             const numeric = parseNumeric(raw);
+            const numericList = parseNumericList(raw);
+            if (numericList && entry.unit) {
+                const converted = numericList.map(function (n) { return convertValue(n, entry.unit, system); });
+                const label = displayUnitLabel(converted[0].unit, system);
+                const joined = converted.map(function (item) { return formatNumber(item.value, item.unit, entry); }).join(', ');
+                if (!label) return joined;
+                if (label === '%') return joined + '%';
+                return joined + ' ' + label;
+            }
             // Stored 0 is a real value, including inside turning radius on pivot-steer scissors.
             if (numeric == null || !entry.unit) {
                 return String(raw);

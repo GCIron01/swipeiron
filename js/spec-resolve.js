@@ -353,11 +353,24 @@
         return applyForkliftLengths(model, rows);
     }
 
+    function isNumericList(value) {
+        if (typeof value !== 'string' || value.indexOf(',') < 0) return false;
+        const parts = value.split(',').map(function (part) { return part.trim(); }).filter(Boolean);
+        if (parts.length < 2) return false;
+        return parts.every(function (part) { return parseNumeric(part) != null; });
+    }
+
     function displayValue(resolved) {
         if (!resolved) return '';
         const value = resolved.value;
         if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-        return String(value);
+        const text = String(value);
+        if (resolved.unit && isNumericList(text)) {
+            const meta = dictionary && dictionary.units ? dictionary.units[resolved.unit] : null;
+            const label = meta && meta.label ? meta.label : resolved.unit;
+            return text + ' ' + label;
+        }
+        return text;
     }
 
     function inchText(value) {
