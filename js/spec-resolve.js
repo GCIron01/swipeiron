@@ -21,6 +21,41 @@
         db: 'db', usd: 'usd', year: 'year'
     };
 
+    const UNIT_LABELS = {
+        us: {
+            in: 'in', ft: 'ft', mm: 'in', cm: 'in', m: 'ft',
+            lbs: 'lbs', kg: 'lbs', lbf: 'lbf',
+            gal: 'gal', l: 'gal',
+            psi: 'psi', kgcm2: 'psi', psf: 'psf',
+            mph: 'mph', kmh: 'mph', fpm: 'fpm',
+            hp: 'hp', kw: 'hp',
+            sec: 'sec', hours: 'hr',
+            deg: 'deg', percent: '%',
+            cy: 'cu yd', gpm: 'gpm',
+            cu_in: 'cu in', cc: 'cu in', qt: 'qt',
+            ah: 'Ah', kwh: 'kWh', rpm: 'rpm',
+            lbft: 'lb-ft', nm: 'lb-ft',
+            amps: 'A', cca: 'CCA', v: 'V', db: 'dB',
+            usd: 'USD', year: ''
+        },
+        metric: {
+            in: 'mm', ft: 'm', mm: 'mm', cm: 'cm', m: 'm',
+            lbs: 'kg', kg: 'kg', lbf: 'kN',
+            gal: 'L', l: 'L',
+            psi: 'kPa', kgcm2: 'kg/cm²', psf: 'kPa',
+            mph: 'km/h', kmh: 'km/h', fpm: 'm/min',
+            hp: 'kW', kw: 'kW',
+            sec: 'sec', hours: 'hr',
+            deg: 'deg', percent: '%',
+            cy: 'm³', gpm: 'L/min',
+            cu_in: 'cm³', cc: 'cc', qt: 'L',
+            ah: 'Ah', kwh: 'kWh', rpm: 'rpm',
+            lbft: 'N·m', nm: 'N·m',
+            amps: 'A', cca: 'CCA', v: 'V', db: 'dB',
+            usd: 'USD', year: ''
+        }
+    };
+
     function escapeHtml(value) {
         return String(value)
             .replace(/&/g, '&amp;')
@@ -353,24 +388,151 @@
         return applyForkliftLengths(model, rows);
     }
 
-    function isNumericList(value) {
-        if (typeof value !== 'string' || value.indexOf(',') < 0) return false;
+    function parseNumericList(value) {
+        if (Array.isArray(value)) {
+            if (!value.length) return null;
+            const nums = value.map(parseNumeric);
+            return nums.every(function (n) { return n != null; }) ? nums : null;
+        }
+        if (typeof value !== 'string' || value.indexOf(',') < 0) return null;
         const parts = value.split(',').map(function (part) { return part.trim(); }).filter(Boolean);
-        if (parts.length < 2) return false;
-        return parts.every(function (part) { return parseNumeric(part) != null; });
+        if (parts.length < 2) return null;
+        const nums = parts.map(parseNumeric);
+        return nums.every(function (n) { return n != null; }) ? nums : null;
+    }
+
+    function isNumericList(value) {
+        return parseNumericList(value) != null;
+    }
+
+    function convertDisplayValue(value, unit, system) {
+        if (unit == null) return { value: value, unit: null };
+        const n = parseNumeric(value);
+        if (n == null) return { value: value, unit: unit };
+
+        if (system === 'us') {
+            if (unit === 'm') return { value: n / 0.3048, unit: 'ft' };
+            if (unit === 'mm') return { value: n / 25.4, unit: 'in' };
+            if (unit === 'cm') return { value: n / 2.54, unit: 'in' };
+            if (unit === 'kg') return { value: n / 0.45359237, unit: 'lbs' };
+            if (unit === 'l') return { value: n / 3.785411784, unit: 'gal' };
+            if (unit === 'kmh') return { value: n / 1.609344, unit: 'mph' };
+            if (unit === 'kw') return { value: n, unit: 'kw' };
+            if (unit === 'kgcm2') return { value: n * 14.223343307, unit: 'psi' };
+            if (unit === 'nm') return { value: n / 1.3558179483, unit: 'lbft' };
+            if (unit === 'cc') return { value: n / 16.387064, unit: 'cu_in' };
+            return { value: n, unit: unit };
+        }
+
+        if (unit === 'in') return { value: n * 25.4, unit: 'mm' };
+        if (unit === 'ft') return { value: n * 0.3048, unit: 'm' };
+        if (unit === 'lbs') return { value: n * 0.45359237, unit: 'kg' };
+        if (unit === 'lbf') return { value: n * 0.0044482216153, unit: 'kn' };
+        if (unit === 'gal') return { value: n * 3.785411784, unit: 'l' };
+        if (unit === 'psi') return { value: n * 6.8947572932, unit: 'kpa' };
+        if (unit === 'psf') return { value: n * 0.047880259, unit: 'kpa' };
+        if (unit === 'mph') return { value: n * 1.609344, unit: 'kmh' };
+        if (unit === 'hp') return { value: n * 0.745699872, unit: 'kw' };
+        if (unit === 'cy') return { value: n * 0.764554858, unit: 'm3' };
+        if (unit === 'gpm') return { value: n * 3.785411784, unit: 'lmin' };
+        if (unit === 'cu_in') return { value: n * 16.387064, unit: 'cm3' };
+        if (unit === 'qt') return { value: n * 0.946352946, unit: 'l' };
+        if (unit === 'lbft') return { value: n * 1.3558179483, unit: 'nm' };
+        if (unit === 'fpm') return { value: n * 0.3048, unit: 'mpm' };
+        return { value: n, unit: unit };
+    }
+
+    function isIdLikeEntry(entry) {
+        if (!entry) return false;
+        if (entry.unit === 'year') return true;
+        const key = String(entry.key || '').toLowerCase();
+        return key === 'year' || /(^|_)(year|id|serial)(_|$)/.test(key);
+    }
+
+    function formatNumber(value, unit, entry) {
+        if (!Number.isFinite(value)) return String(value);
+        if (unit === 'year' || isIdLikeEntry(entry)) return String(Math.round(value));
+        let digits = 0;
+        const abs = Math.abs(value);
+        if (unit === 'm' || unit === 'm3' || unit === 'kn') digits = abs >= 10 ? 2 : 2;
+        else if (unit === 'mm' || unit === 'cm3' || unit === 'kpa') digits = abs >= 100 ? 0 : 1;
+        else if (unit === 'kg' || unit === 'l' || unit === 'lmin' || unit === 'kw' || unit === 'nm' || unit === 'mpm') digits = abs >= 100 ? 0 : 1;
+        else if (Number.isInteger(value)) digits = 0;
+        else if (abs >= 100) digits = 1;
+        else digits = 2;
+        const rounded = Number(value.toFixed(digits));
+        return rounded.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+    }
+
+    function displayUnitLabel(unit, system) {
+        if (!unit) return '';
+        if (unit === 'year') return '';
+        if (unit === 'kn') return 'kN';
+        if (unit === 'kpa') return 'kPa';
+        if (unit === 'm3') return 'm³';
+        if (unit === 'lmin') return 'L/min';
+        if (unit === 'cm3') return 'cm³';
+        if (unit === 'mpm') return 'm/min';
+        const labels = UNIT_LABELS[system] || UNIT_LABELS.us;
+        if (Object.prototype.hasOwnProperty.call(labels, unit)) return labels[unit];
+        return unit;
+    }
+
+    function escapeRegExp(value) {
+        return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function textAlreadyHasUnit(raw, unit, label) {
+        if (typeof raw !== 'string') return false;
+        const text = raw.trim();
+        if (!text) return false;
+        const tokens = [];
+        if (label) tokens.push(String(label));
+        if (unit && tokens.indexOf(String(unit)) === -1) tokens.push(String(unit));
+        const meta = dictionary && dictionary.units && unit ? dictionary.units[unit] : null;
+        if (meta && meta.label && tokens.indexOf(String(meta.label)) === -1) tokens.push(String(meta.label));
+        return tokens.some(function (token) {
+            if (!token) return false;
+            const pattern = new RegExp('(?:^|\\s)' + escapeRegExp(token) + '$', 'i');
+            return pattern.test(text);
+        });
+    }
+
+    function appendUnit(numberText, label, raw, unit) {
+        if (!label) return numberText;
+        if (textAlreadyHasUnit(raw, unit, label) || textAlreadyHasUnit(numberText, unit, label)) {
+            return numberText;
+        }
+        if (label === '%') return numberText + '%';
+        return numberText + ' ' + label;
+    }
+
+    function formatSpecValue(entry, system) {
+        if (!entry) return '—';
+        const raw = entry.value;
+        if (typeof raw === 'boolean') return raw ? 'Yes' : 'No';
+        const numeric = parseNumeric(raw);
+        const numericList = parseNumericList(raw);
+        const displaySystem = system || 'us';
+        if (numericList && entry.unit) {
+            const converted = numericList.map(function (n) { return convertDisplayValue(n, entry.unit, displaySystem); });
+            const label = displayUnitLabel(converted[0].unit, displaySystem);
+            const joined = converted.map(function (item) { return formatNumber(item.value, item.unit, entry); }).join(', ');
+            return appendUnit(joined, label, raw, converted[0].unit);
+        }
+        // Stored 0 is a real value, including inside turning radius on pivot-steer scissors.
+        if (numeric == null || !entry.unit) {
+            return String(raw);
+        }
+        const converted = convertDisplayValue(numeric, entry.unit, displaySystem);
+        const label = displayUnitLabel(converted.unit, displaySystem);
+        const numberText = formatNumber(converted.value, converted.unit, entry);
+        return appendUnit(numberText, label, raw, converted.unit);
     }
 
     function displayValue(resolved) {
         if (!resolved) return '';
-        const value = resolved.value;
-        if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-        const text = String(value);
-        if (resolved.unit && isNumericList(text)) {
-            const meta = dictionary && dictionary.units ? dictionary.units[resolved.unit] : null;
-            const label = meta && meta.label ? meta.label : resolved.unit;
-            return text + ' ' + label;
-        }
-        return text;
+        return formatSpecValue(resolved, 'us');
     }
 
     function inchText(value) {
@@ -420,6 +582,7 @@
         fetchAll: fetchAll,
         pageSizeFromQuery: pageSizeFromQuery,
         formatPlainNumber: formatPlainNumber,
+        formatSpecValue: formatSpecValue,
         materialHandlingDimensionsHtml: materialHandlingDimensionsHtml,
         isReady: function () { return !!dictionary; }
     };
