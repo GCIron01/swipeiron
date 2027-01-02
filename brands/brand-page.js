@@ -816,7 +816,7 @@
         const isBackhoe = isBackhoeSubcategory(subcategory);
         const isWheelLoader = isWheelLoaderSubcategory(subcategory);
         let weight = SwipeIronSpecs.number(model, 'operating_weight_lbs');
-        let hp = SwipeIronSpecs.firstNumber(model, ['gross_hp', 'net_hp']);
+        let hp = SwipeIronSpecs.formatCardHorsepower(model, ['gross_hp', 'net_hp', 'motor_power_hp', 'keyattribute_hp']);
         let capacity = SwipeIronSpecs.firstNumber(model, ['rated_operating_capacity_lbs', 'rated_operating_capacity_35_lbs']);
         let digDepth = SwipeIronSpecs.number(model, 'max_dig_depth_ft');
         if (currentUnit === 'metric') {
@@ -834,25 +834,25 @@
         } else if (isDozer) {
             statsHTML = `<div class="grid grid-cols-2 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
-                <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${SwipeIronSpecs.formatCardHorsepower(model)}</div></div>
             </div>`;
         } else if (isBackhoe) {
             statsHTML = `<div class="grid grid-cols-3 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredWeight(model.keyattribute_weight)}</div></div>
                 <div><div class="text-xs text-slate-500">Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">${digDepth}</div></div>
-                <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${formatStoredNumber(model.keyattribute_hp)}</div></div>
+                <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${SwipeIronSpecs.formatCardHorsepower(model)}</div></div>
             </div>`;
         } else if (isExcavator) {
             statsHTML = `<div class="grid grid-cols-3 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Operating Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                 <div><div class="text-xs text-slate-500">Max Dig Depth</div><div class="text-2xl font-bold text-[#f97316]">${digDepth}</div></div>
-                <div><div class="text-xs text-slate-500">Net Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
+                <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
             </div>`;
         } else if (isSkidOrCTL) {
             statsHTML = `<div class="grid grid-cols-3 gap-4 text-center mt-6">
                 <div><div class="text-xs text-slate-500 flex items-center justify-center gap-1">${specLabelHtml('Operating Weight')}</div><div class="text-2xl font-bold text-[#f97316]">${weight}</div></div>
                 <div><div class="text-xs text-slate-500">Operating Capacity</div><div class="text-2xl font-bold text-[#f97316]">${capacity}</div></div>
-                <div><div class="text-xs text-slate-500">Gross Power</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
+                <div><div class="text-xs text-slate-500">HP</div><div class="text-2xl font-bold text-[#f97316]">${hp}</div></div>
             </div>`;
         } else if (isWheelLoader) {
             const bucketParts = getWheelLoaderBucketCapacityCardParts(model);
